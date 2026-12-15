@@ -92,7 +92,7 @@ function subscribeBox() {
     <button type="submit">訂閱</button>
   </form>
   ${count}
-  <p class="brandline">大有牧森出品｜訂了就是自己人，之後大有社群的好料也會一起寄給你。</p>
+  <p class="brandline">大有牧森選品｜加入有話聊，之後任何生活或工作好康都寄給你。</p>
   <p class="fine">隨時可一鍵退訂。我們只寄電子報，不賣你的資料。</p>
 </section>`;
 }
