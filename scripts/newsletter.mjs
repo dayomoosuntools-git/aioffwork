@@ -38,14 +38,14 @@ const top = posts.find((p) => p.category === 'work') || posts[0];
 const subject = `AI Off Work 第 ${issueNo} 期｜${top.title}`;
 const label = { work: '工作', life: '生活' };
 
-// 「大有想什麼」：letters/YYYY-MM-DD.md 有內容才放在最上方，沒有就整塊不出現
+// 「有話來聊聊」：letters/YYYY-MM-DD.md 有內容才放在最上方，沒有就整塊不出現
 let letter = '';
 try { letter = fs.readFileSync(path.join(root, 'letters', `${twToday}.md`), 'utf8').trim(); } catch {}
 
 const body = [
   `嗨，這是 AI Off Work 第 ${issueNo} 期（${m}/${d}）。`,
   '',
-  ...(letter ? ['## 大有想什麼', '', letter, '', '---', ''] : []),
+  ...(letter ? ['## 有話來聊聊', '', letter, '', '---', ''] : []),
   `最近 3 天我們整理了 ${posts.length} 則上班族用得到的 AI 新知，每則都附可直接複製的指令。挑一則今天就試：`,
   '',
   ...posts.flatMap((p, i) => [
