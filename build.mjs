@@ -11,6 +11,11 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, 'posts'), { recursive: true });
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// 手機排版：最後幾個字綁在一起，避免最後一行只剩一兩個字
+const tailAt = (c) => { let i = Math.max(0, c.length - 4); while (i > 0 && /[A-Za-z0-9/.:@-]/.test(c[i - 1]) && /[A-Za-z0-9/.:@-]/.test(c[i])) i--; return i; };
+const tidy = (s = '') => { const c = Array.from(String(s)); if (c.length < 8) return esc(s); const i = tailAt(c); return esc(c.slice(0, i).join('')) + '<span class="nw">' + esc(c.slice(i).join('')) + '</span>'; };
+// 選品句：只在詞組之間斷行
+const BRANDLINE = '<span class="nb">大有牧森選品｜</span><span class="nb">有話聊，</span><span class="nb">把腦袋與生活的好康都給你</span>';
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 const CAT = { work: '工作', life: '生活' };
 
@@ -83,15 +88,15 @@ function masthead(compact = false) {
 function subscribeBox() {
   return `<section class="subscribe" id="subscribe">
   <h2>每 3 天就跟上好用 AI 趨勢</h2>
-  <p>不用每天上網追。電子報整理最近 3 天最值得試的 AI 工具與指令，3 分鐘讀完。</p>
+  <p>${tidy('不用每天上網追。電子報整理最近 3 天最值得試的 AI 工具與指令，3 分鐘讀完。')}</p>
   <form action="https://buttondown.com/api/emails/embed-subscribe/${cfg.buttondownUser}" method="post" class="form">
     <label for="bd-email" class="sr">你的 Email</label>
     <input type="email" name="email" id="bd-email" placeholder="輸入你的 Email" required>
     <input type="hidden" value="1" name="embed">
     <button type="submit">訂閱</button>
   </form>
-  <p class="brandline">大有牧森選品｜有話聊，把腦袋與生活的好康都給你</p>
-  <p class="fine">隨時可一鍵退訂，信箱只用來寄電子報。</p>
+  <p class="brandline">${BRANDLINE}</p>
+  <p class="fine"><span class="nb">隨時可一鍵退訂，</span><span class="nb">信箱只用來寄電子報。</span></p>
 </section>`;
 }
 
@@ -111,8 +116,8 @@ function tags(p) {
 function card(p, cls = '') {
   return `<article class="card ${cls}">
   <div class="meta">${tags(p)}<time datetime="${p.date}">${shortDate(p.date)}</time></div>
-  <h3><a href="${p.url}">${esc(p.title)}</a></h3>
-  <p>${esc(p.summary)}</p>
+  <h3><a href="${p.url}">${tidy(p.title)}</a></h3>
+  <p>${tidy(p.summary)}</p>
   ${p.tool ? `<p class="tool">工具：${esc(p.tool)}${p.minutes ? ` · ${esc(p.minutes)} 分鐘學會` : ''}</p>` : ''}
 </article>`;
 }
@@ -129,9 +134,9 @@ const home = `${masthead()}
   <section class="lead-row">
     ${lead ? `<article class="lead">
       <div class="meta">${tags(lead)}<time datetime="${lead.date}">${shortDate(lead.date)}</time></div>
-      <h1><a href="${lead.url}">${esc(lead.title)}</a></h1>
-      <p class="dek">${esc(lead.summary)}</p>
-      ${lead.scene ? `<p class="scene"><span>情境</span>${esc(lead.scene)}</p>` : ''}
+      <h1><a href="${lead.url}">${tidy(lead.title)}</a></h1>
+      <p class="dek">${tidy(lead.summary)}</p>
+      ${lead.scene ? `<p class="scene"><span>情境</span>${tidy(lead.scene)}</p>` : ''}
       <a class="more" href="${lead.url}">看完整做法與指令</a>
     </article>` : '<p>第一則文章準備中。</p>'}
     <aside class="side">
@@ -155,8 +160,8 @@ for (const p of posts) {
 <main class="article">
   <article>
     <div class="meta">${tags(p)}<time datetime="${p.date}">${twDate(p.date)}</time></div>
-    <h1>${esc(p.title)}</h1>
-    <p class="dek">${esc(p.summary)}</p>
+    <h1>${tidy(p.title)}</h1>
+    <p class="dek">${tidy(p.summary)}</p>
     <dl class="facts">
       ${p.tool ? `<div><dt>工具</dt><dd>${esc(p.tool)}</dd></div>` : ''}
       ${p.minutes ? `<div><dt>學會時間</dt><dd>約 ${esc(p.minutes)} 分鐘</dd></div>` : ''}
@@ -178,7 +183,7 @@ const byDate = {};
 for (const p of posts) (byDate[p.date] ||= []).push(p);
 const archive = `${masthead(true)}
 <main class="archive"><h1>過往文章</h1>
-${Object.keys(byDate).sort().reverse().map((d) => `<section><h2>${twDate(d)}</h2><ul>${byDate[d].map((p) => `<li>${tags(p)} <a href="${p.url}">${esc(p.title)}</a></li>`).join('')}</ul></section>`).join('')}
+${Object.keys(byDate).sort().reverse().map((d) => `<section><h2>${twDate(d)}</h2><ul>${byDate[d].map((p) => `<li>${tags(p)} <a href="${p.url}">${tidy(p.title)}</a></li>`).join('')}</ul></section>`).join('')}
 ${subscribeBox()}
 </main>
 ${footer()}`;
@@ -187,7 +192,7 @@ fs.writeFileSync(path.join(dist, 'archive.html'), layout({ title: `過往文章�
 // 訂閱後的中文頁（Buttondown 設定 redirect 到這兩頁）
 const notice = (h, paras) => `${masthead(true)}
 <main class="archive notice"><h1>${h}</h1>
-${paras.map((t) => `<p>${t}</p>`).join('\n')}
+${paras.map((t) => `<p>${t === 'BRAND' ? BRANDLINE : tidy(t)}</p>`).join('\n')}
 <p><a class="more" href="${B}/">回首頁看本期文章</a></p>
 </main>
 ${footer()}`;
@@ -197,7 +202,7 @@ fs.writeFileSync(path.join(dist, 'subscribed.html'), layout({ title: `差一步�
 ]) }));
 fs.writeFileSync(path.join(dist, 'welcome.html'), layout({ title: `訂閱完成｜${cfg.name}`, desc: cfg.description, canonical: '/welcome.html', body: notice('訂閱完成，歡迎加入', [
   '之後每 3 天，你會在中午收到一封電子報，整理最近最值得試的 AI 工具與指令，3 分鐘讀完。',
-  '大有牧森選品｜有話聊，把腦袋與生活的好康都給你',
+  'BRAND',
 ]) }));
 
 // RSS
@@ -210,6 +215,6 @@ fs.writeFileSync(path.join(dist, 'feed.xml'), rss);
 // 機器可讀的文章清單（給電子報腳本與每日回報用）
 fs.writeFileSync(path.join(dist, 'posts.json'), JSON.stringify(posts.map(({ html, body, ...m }) => m), null, 1));
 
-for (const f of ['styles.css', 'app.js']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
+for (const f of ['styles.css', 'app.js', 'nl-preview.html']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
 fs.writeFileSync(path.join(dist, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
 console.log(`建置完成：顯示 ${posts.length} 則（共 ${allPosts.length} 則，台北今天 ${twNow}），本期日期 ${today}`);

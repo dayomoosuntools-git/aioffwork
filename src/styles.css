@@ -145,3 +145,9 @@ a:hover{color:var(--accent)}
 .notice p{font-size:18px;line-height:1.8;margin:0 0 16px}
 .notice .more{display:inline-block;margin-top:8px}
 .footer .copy{margin-top:12px;font-size:13px}
+
+/* 手機排版：避免一行只剩一兩個字 */
+h1,h2,h3,.dek,.brandline,.fine,.notice p{text-wrap:balance}
+p,li{text-wrap:pretty}
+.nw{white-space:nowrap}
+.nb{display:inline-block}

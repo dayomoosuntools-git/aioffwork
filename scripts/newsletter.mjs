@@ -42,18 +42,23 @@ const label = { work: '工作', life: '生活' };
 let letter = '';
 try { letter = fs.readFileSync(path.join(root, 'letters', `${twToday}.md`), 'utf8').trim(); } catch {}
 
+// 手機排版：最後幾個字綁在一起，避免最後一行只剩一兩個字（信件只能用行內樣式）
+const tailAt = (c) => { let i = Math.max(0, c.length - 4); while (i > 0 && /[A-Za-z0-9/.:@-]/.test(c[i - 1]) && /[A-Za-z0-9/.:@-]/.test(c[i])) i--; return i; };
+const tidy = (s = '') => { const c = Array.from(String(s)); if (c.length < 8) return s; const i = tailAt(c); return c.slice(0, i).join('') + '<span style="white-space:nowrap">' + c.slice(i).join('') + '</span>'; };
+const tidyPara = (t) => t.split(/\n{2,}/).map((p) => (/[\[\]*_#>`<|-]/.test(p) || p.includes('\n') ? p : tidy(p))).join('\n\n');
+
 const body = [
-  `嗨，這是 AI Off Work 第 ${issueNo} 期（${m}/${d}）。`,
+  tidy(`嗨，這是 AI Off Work 第 ${issueNo} 期（${m}/${d}）。`),
   '',
-  ...(letter ? ['## 有話聊', '', letter, '', '---', ''] : []),
-  `最近 3 天我們整理了 ${posts.length} 則上班族用得到的 AI 新知，每則都附可直接複製的指令。挑一則今天就試：`,
+  ...(letter ? ['## 有話聊', '', tidyPara(letter), '', '---', ''] : []),
+  tidy(`最近 3 天我們整理了 ${posts.length} 則上班族用得到的 AI 新知，每則都附可直接複製的指令。挑一則今天就試：`),
   '',
   ...posts.flatMap((p, i) => [
-    `## ${i + 1}. ${p.title}`,
+    `## ${i + 1}. ${tidy(p.title)}`,
     '',
     `**${label[p.category] || ''}${p.taiwan === 'yes' ? '｜台灣可用' : ''}${p.minutes ? `｜約 ${p.minutes} 分鐘` : ''}**`,
     '',
-    p.summary,
+    tidy(p.summary),
     '',
     `[看做法與指令](${cfg.baseUrl}/posts/${p.slug}.html)`,
     '',
@@ -64,7 +69,7 @@ const body = [
   '',
   '覺得有用，轉寄給同事吧。',
   '',
-  '大有牧森選品｜有話聊，把腦袋與生活的好康都給你',
+  '大有牧森選品｜<br>有話聊，把腦袋與生活的好康都給你',
 ].join('\n');
 
 // 台灣 12:00 = UTC 04:00
