@@ -146,10 +146,9 @@ a:hover{color:var(--accent)}
 .notice .more{display:inline-block;margin-top:8px}
 .footer .copy{margin-top:12px;font-size:13px}
 
-/* 手機排版：避免一行只剩一兩個字 */
-h1,h2,h3,.dek,.brandline,.fine,.notice p{text-wrap:balance}
+/* 中文排版：依 W3C《中文排版需求》(clreq) 與 CSS Text Level 4 */
+body{line-break:strict}
+h1,h2,h3,.dek,.brandline,.fine{text-wrap:balance}
 p,li{text-wrap:pretty}
 .nw{white-space:nowrap}
-.nb{display:inline-block}
 .footer a{white-space:nowrap}
-h1,h2,h3{word-break:keep-all;overflow-wrap:anywhere}
