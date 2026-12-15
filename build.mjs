@@ -140,8 +140,8 @@ const home = `${masthead()}
       ${issues.length ? `<h2 class="label">最新電子報</h2><ul class="issues">${issues.slice(0, 3).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.subject)}</a><span>${shortDate(x.date)}</span></li>`).join('')}</ul>` : ''}
     </aside>
   </section>
-  <section class="band" id="work"><h2 class="label">工作</h2><div class="grid">${work.map((p) => card(p)).join('') || '<p class="muted">更多文章陸續更新。</p>'}</div></section>
-  <section class="band" id="life"><h2 class="label">生活</h2><div class="grid">${life.map((p) => card(p)).join('') || '<p class="muted">更多文章陸續更新。</p>'}</div></section>
+  ${work.length ? `<section class="band" id="work"><h2 class="label">前幾期・工作</h2><div class="grid">${work.map((p) => card(p)).join('')}</div></section>` : ''}
+  ${life.length ? `<section class="band" id="life"><h2 class="label">前幾期・生活</h2><div class="grid">${life.map((p) => card(p)).join('')}</div></section>` : ''}
   ${subscribeBox()}
 </main>
 ${footer()}`;
