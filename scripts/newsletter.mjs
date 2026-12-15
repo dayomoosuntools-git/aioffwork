@@ -44,7 +44,7 @@ try { letter = fs.readFileSync(path.join(root, 'letters', `${twToday}.md`), 'utf
 
 // 手機排版：最後幾個字綁在一起，避免最後一行只剩一兩個字（信件只能用行內樣式）
 const tailAt = (c) => { const min = Math.max(0, c.length - 16); let i = Math.max(0, c.length - 4); while (i > min && /[A-Za-z0-9/.:@ -]/.test(c[i - 1])) i--; while (c[i] === ' ') i++; return i; };
-const tidy = (s = '') => { const c = Array.from(String(s)); if (c.length < 8) return s; const i = tailAt(c); return c.slice(0, i).join('') + '<span style="white-space:nowrap">' + c.slice(i).join('') + '</span>'; };
+const tidy = (s = '') => { s = String(s).replace(/(\d) (?=[^\x00-\x7f])/g, '$1\u00a0'); const c = Array.from(s); if (c.length < 8) return s; const i = tailAt(c); return c.slice(0, i).join('') + '<span style="white-space:nowrap">' + c.slice(i).join('') + '</span>'; };
 const tidyPara = (t) => t.split(/\n{2,}/).map((p) => (/[\[\]*_#>`<|-]/.test(p) || p.includes('\n') ? p : tidy(p))).join('\n\n');
 
 const body = [

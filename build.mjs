@@ -15,7 +15,7 @@ const ASSET_V = (await import('node:crypto')).createHash('md5').update(fs.readFi
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // 手機排版：最後幾個字綁在一起，避免最後一行只剩一兩個字
 const tailAt = (c) => { const min = Math.max(0, c.length - 16); let i = Math.max(0, c.length - 4); while (i > min && /[A-Za-z0-9/.:@ -]/.test(c[i - 1])) i--; while (c[i] === ' ') i++; return i; };
-const tidy = (s = '') => { const c = Array.from(String(s)); if (c.length < 8) return esc(s); const i = tailAt(c); return esc(c.slice(0, i).join('')) + '<span class="nw">' + esc(c.slice(i).join('')) + '</span>'; };
+const tidy = (s = '') => { s = String(s).replace(/(\d) (?=[^\x00-\x7f])/g, '$1\u00a0'); const c = Array.from(s); if (c.length < 8) return esc(s); const i = tailAt(c); return esc(c.slice(0, i).join('')) + '<span class="nw">' + esc(c.slice(i).join('')) + '</span>'; };
 // 選品句：只在詞組之間斷行
 const BRANDLINE = '<span class="nb">大有牧森選品｜</span><span class="nb">有話聊，</span><span class="nb">把腦袋與生活的好康都給你</span>';
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
