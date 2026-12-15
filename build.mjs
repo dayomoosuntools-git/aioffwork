@@ -35,7 +35,10 @@ function loadPosts() {
     .sort((a, b) => (b.date + (b.order || '0')).localeCompare(a.date + (a.order || '0')));
 }
 
-const posts = loadPosts();
+// 只顯示台北時間今天（含）以前的文章：每 3 天一批，到電子報日才上架
+const twNow = process.env.BUILD_DATE || new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+const allPosts = loadPosts();
+const posts = allPosts.filter((p) => p.date <= twNow);
 let stats = { subscribers: null, updated: null };
 try { stats = JSON.parse(fs.readFileSync(path.join(root, 'data', 'stats.json'), 'utf8')); } catch {}
 let issues = [];
@@ -71,9 +74,9 @@ ${body}
 
 function masthead(compact = false) {
   return `<header class="masthead${compact ? ' compact' : ''}">
-  <div class="topline"><span>${twDate(today)}</span><span>每天 07:00 更新 · 今日 ${todayCount} 則</span></div>
+  <div class="topline"><span>${twDate(today)}</span><span>每 3 天更新 · 本期 ${todayCount} 則</span></div>
   <a class="brand" href="${B}/"><span class="name">${esc(cfg.name)}</span><span class="sub">${esc(cfg.tagline)}</span></a>
-  <nav class="sections"><a href="${B}/#work">工作</a><a href="${B}/#life">生活</a><a href="${B}/archive.html">往期文章</a><a href="${B}/#subscribe" class="cta">免費訂閱電子報</a></nav>
+  <nav class="sections"><a href="${B}/#work">工作</a><a href="${B}/#life">生活</a><a href="${B}/archive.html">往期文章</a><a href="${B}/#subscribe" class="cta">免費訂閱</a></nav>
 </header>`;
 }
 
@@ -96,7 +99,7 @@ function subscribeBox() {
 function footer() {
   return `<footer class="footer">
   <p><strong>${esc(cfg.name)}</strong>｜${esc(cfg.tagline)}</p>
-  <p>本站由 AI 助理每天自動找題、查證官方來源、改寫與發布；網站與電子報皆自動運作。每則都附官方來源與日期，工具功能與價格以官方最新公告為準。</p>
+  <p>本站由 AI 助理找題、查證官方來源與改寫，每 3 天自動上架一批並同步寄出電子報。每則都附官方來源與日期，工具功能與價格以官方最新公告為準。</p>
   <p><a href="${B}/feed.xml">RSS</a> · <a href="${B}/archive.html">往期文章</a> · <a href="https://buttondown.com/${cfg.buttondownUser}/archive" target="_blank" rel="noopener">電子報存檔</a></p>
 </footer>`;
 }
@@ -132,8 +135,8 @@ const home = `${masthead()}
       <a class="more" href="${lead.url}">看完整做法與指令</a>
     </article>` : '<p>第一則文章準備中。</p>'}
     <aside class="side">
-      <h2 class="label">今日還有</h2>
-      ${second.map((p) => card(p, 'tight')).join('') || '<p class="muted">今天只有一則。</p>'}
+      <h2 class="label">本期還有</h2>
+      ${second.map((p) => card(p, 'tight')).join('') || '<p class="muted">本期只有一則。</p>'}
       ${issues.length ? `<h2 class="label">最新電子報</h2><ul class="issues">${issues.slice(0, 3).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.subject)}</a><span>${shortDate(x.date)}</span></li>`).join('')}</ul>` : ''}
     </aside>
   </section>
@@ -193,4 +196,4 @@ fs.writeFileSync(path.join(dist, 'posts.json'), JSON.stringify(posts.map(({ html
 
 for (const f of ['styles.css', 'app.js']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
 fs.writeFileSync(path.join(dist, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
-console.log(`建置完成：${posts.length} 則文章，最新日期 ${today}`);
+console.log(`建置完成：顯示 ${posts.length} 則（共 ${allPosts.length} 則，台北今天 ${twNow}），本期日期 ${today}`);
