@@ -44,18 +44,19 @@ let letter = '';
 try { letter = fs.readFileSync(path.join(root, 'letters', `${twToday}.md`), 'utf8').trim(); } catch {}
 
 // 信件版型：表格＋行內樣式（信件 App 相容），最寬 600px，手機自動縮
+// 斷行：段落加 CSS Text Level 4 的 text-wrap:pretty、標題加 balance（iPhone 郵件等 WebKit 支援，不支援的信件 App 照常換行）
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const C = { ink: '#1b2a4a', text: '#333333', muted: '#6b7280', line: '#e5e7eb', bg: '#f4f1ea', card: '#ffffff', orange: '#e8742c', blue: '#1f4e8c' };
 const FONT = "-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
 const week = ['日', '一', '二', '三', '四', '五', '六'][new Date(`${twToday}T00:00:00Z`).getUTCDay()];
 const letterHtml = letter
-  ? letter.split(/\n\s*\n/).map((para) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.75;color:${C.text};">${esc(para.trim()).replace(/\n/g, '<br>')}</p>`).join('')
-  : `<p style="margin:0;font-size:16px;line-height:1.75;color:${C.text};">這一期大有沒有留話。你最近用 AI 有什麼新發現，或卡在哪裡？回覆這封信告訴我們，下一期的有話聊可能就聊你的問題。</p>`;
+  ? letter.split(/\n\s*\n/).map((para) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">${esc(para.trim()).replace(/\n/g, '<br>')}</p>`).join('')
+  : `<p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這一期大有沒有留話。你最近用 AI 有什麼新發現，或卡在哪裡？回覆這封信告訴我們，下一期的有話聊可能就聊你的問題。</p>`;
 const pill = (cat) => `<span style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#ffffff;background:${cat === 'life' ? C.orange : C.blue};">${label[cat] || ''}</span>`;
 const card = (p, i) => `<tr><td style="padding:0 0 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:1px solid ${C.line};border-radius:12px;"><tr><td style="padding:20px;">
 <p style="margin:0 0 10px;">${pill(p.category)}<span style="font-size:13px;color:${C.muted};">&nbsp;&nbsp;第 ${i + 1} 招${p.taiwan === 'yes' ? '・台灣可用' : ''}${p.minutes ? `・約 ${p.minutes} 分鐘` : ''}</span></p>
-<p style="margin:0 0 10px;font-size:19px;line-height:1.45;font-weight:700;color:${C.ink};">${esc(p.title)}</p>
-<p style="margin:0 0 16px;font-size:15px;line-height:1.75;color:${C.text};">${esc(p.summary)}</p>
+<p style="margin:0 0 10px;font-size:19px;line-height:1.45;font-weight:700;text-wrap:balance;color:${C.ink};">${esc(p.title)}</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.75;text-wrap:pretty;color:${C.text};">${esc(p.summary)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:8px;background:${C.ink};"><a href="${cfg.baseUrl}/posts/${p.slug}.html" style="display:inline-block;padding:10px 18px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">看做法與指令</a></td></tr></table>
 </td></tr></table></td></tr>`;
 const link = (href, text) => `<a href="${href}" style="color:${C.muted};text-decoration:underline;">${text}</a>`;
@@ -66,7 +67,7 @@ const body = [
   // 品牌頁首
   `<tr><td style="padding:0 4px 20px;border-bottom:3px solid ${C.ink};"><p style="margin:0 0 6px;font-size:13px;letter-spacing:1px;color:${C.orange};font-weight:700;">第 ${issueNo} 期・${y}/${m}/${d}（${week}）</p><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;font-weight:700;color:${C.ink};">AI Off Work</p><p style="margin:6px 0 0;font-size:15px;color:${C.muted};">AI 上你的班・每 3 天跟上好用 AI 趨勢</p></td></tr>`,
   // 大招呼
-  `<tr><td style="padding:28px 4px 24px;"><p style="margin:0 0 10px;font-size:28px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
+  `<tr><td style="padding:28px 4px 24px;"><p style="margin:0 0 10px;font-size:28px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
   // 有話聊
   `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff7ef;border-left:4px solid ${C.orange};border-radius:8px;"><tr><td style="padding:18px 20px;"><p style="margin:0 0 10px;font-size:17px;font-weight:800;color:${C.orange};">有話聊</p>${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容
