@@ -83,7 +83,7 @@ function masthead(compact = false) {
 function subscribeBox() {
   const count = stats.subscribers != null ? `<p class="count">目前 <strong>${stats.subscribers}</strong> 位讀者訂閱</p>` : '';
   return `<section class="subscribe" id="subscribe">
-  <h2>每 3 天一封，把重點送到你信箱</h2>
+  <h2>每 3 天就跟上好用 AI 趨勢</h2>
   <p>不用每天上網追。電子報整理最近 3 天最值得試的 AI 工具與指令，3 分鐘讀完。</p>
   <form action="https://buttondown.com/api/emails/embed-subscribe/${cfg.buttondownUser}" method="post" class="form">
     <label for="bd-email" class="sr">你的 Email</label>
