@@ -144,3 +144,4 @@ a:hover{color:var(--accent)}
 .notice{max-width:640px}
 .notice p{font-size:18px;line-height:1.8;margin:0 0 16px}
 .notice .more{display:inline-block;margin-top:8px}
+.footer .copy{margin-top:12px;font-size:13px}

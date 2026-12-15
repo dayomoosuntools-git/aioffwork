@@ -98,8 +98,9 @@ function subscribeBox() {
 function footer() {
   return `<footer class="footer">
   <p><strong>${esc(cfg.name)}</strong>｜${esc(cfg.tagline)}</p>
-  <p>本站由 AI 助理找題、查證官方來源與改寫，每 3 天自動上架一批並同步寄出電子報。每則都附官方來源與日期，工具功能與價格以官方最新公告為準。</p>
-  <p><a href="${B}/feed.xml">RSS</a> · <a href="${B}/archive.html">往期文章</a> · <a href="https://buttondown.com/${cfg.buttondownUser}/archive" target="_blank" rel="noopener">電子報存檔</a></p>
+  <p><a href="${B}/archive.html">往期文章</a> · <a href="https://buttondown.com/${cfg.buttondownUser}/archive" target="_blank" rel="noopener">電子報存檔</a> · <a href="${B}/feed.xml">RSS</a></p>
+  <p>找到大有：<a href="https://www.youtube.com/@austinchou888" target="_blank" rel="noopener">YouTube @austinchou888</a> · <a href="https://www.instagram.com/austinchou_eyes" target="_blank" rel="noopener">IG @austinchou_eyes</a> · <a href="mailto:dayomoosun.studio@gmail.com">合作信箱</a></p>
+  <p class="copy">© 2026 大有牧森</p>
 </footer>`;
 }
 
