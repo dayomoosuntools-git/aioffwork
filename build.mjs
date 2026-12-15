@@ -85,7 +85,7 @@ function subscribeBox() {
   return `<section class="subscribe" id="subscribe">
   <h2>每 3 天一封，把重點送到你信箱</h2>
   <p>不用每天上網追。電子報整理最近 3 天最值得試的 AI 工具與指令，3 分鐘讀完。</p>
-  <form action="https://buttondown.com/api/emails/embed-subscribe/${cfg.buttondownUser}" method="post" target="_blank" class="form">
+  <form action="https://buttondown.com/api/emails/embed-subscribe/${cfg.buttondownUser}" method="post" class="form">
     <label for="bd-email" class="sr">你的 Email</label>
     <input type="email" name="email" id="bd-email" placeholder="輸入你的 Email" required>
     <input type="hidden" value="1" name="embed">
@@ -184,6 +184,22 @@ ${subscribeBox()}
 </main>
 ${footer()}`;
 fs.writeFileSync(path.join(dist, 'archive.html'), layout({ title: `往期文章｜${cfg.name}`, desc: cfg.description, body: archive, canonical: '/archive.html' }));
+
+// 訂閱後的中文頁（Buttondown 設定 redirect 到這兩頁）
+const notice = (h, paras) => `${masthead(true)}
+<main class="archive notice"><h1>${h}</h1>
+${paras.map((t) => `<p>${t}</p>`).join('\n')}
+<p><a class="more" href="${B}/">回首頁看本期文章</a></p>
+</main>
+${footer()}`;
+fs.writeFileSync(path.join(dist, 'subscribed.html'), layout({ title: `差一步就完成｜${cfg.name}`, desc: cfg.description, canonical: '/subscribed.html', body: notice('差一步就完成訂閱', [
+  '我們剛寄了一封確認信到你的信箱，打開後按信裡的按鈕，訂閱就完成了。',
+  '確認信目前是英文的，主旨是「Confirm your subscription」，寄件人是「大有牧森工具應用」。找不到的話，看一下垃圾郵件或「促銷內容」分頁。',
+]) }));
+fs.writeFileSync(path.join(dist, 'welcome.html'), layout({ title: `訂閱完成｜${cfg.name}`, desc: cfg.description, canonical: '/welcome.html', body: notice('訂閱完成，歡迎加入', [
+  '之後每 3 天，你會在中午收到一封電子報，整理最近最值得試的 AI 工具與指令，3 分鐘讀完。',
+  '大有牧森選品｜加入有話聊，之後任何生活或工作好康都寄給你。',
+]) }));
 
 // RSS
 const rss = `<?xml version="1.0" encoding="UTF-8"?>

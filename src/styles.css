@@ -141,3 +141,6 @@ a:hover{color:var(--accent)}
   .archive li{padding:10px 0}
   .footer{padding:20px 16px 40px}
 }
+.notice{max-width:640px}
+.notice p{font-size:18px;line-height:1.8;margin:0 0 16px}
+.notice .more{display:inline-block;margin-top:8px}
