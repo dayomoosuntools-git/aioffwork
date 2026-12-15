@@ -71,7 +71,7 @@ const body = [
   // 大招呼
   `<tr><td style="padding:28px 4px 24px;"><p style="margin:0 0 10px;font-size:28px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
   // 有話聊
-  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:10px 20px;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><p style="margin:0;font-size:18px;font-weight:800;color:${C.black};">有話聊</p></td></tr><tr><td style="padding:16px 20px 18px;background:#ffffff;border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
+  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:10px 20px;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><p style="margin:0;font-size:18px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.black};">有話聊：真人跟你講講話</p></td></tr><tr><td style="padding:16px 20px 18px;background:#ffffff;border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容
   `<tr><td style="padding:0 4px 12px;"><p style="margin:0;font-size:14px;font-weight:700;letter-spacing:1px;color:${C.muted};">本期 ${posts.length} 招</p></td></tr>`,
   ...posts.map(card),
