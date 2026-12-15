@@ -168,7 +168,7 @@ for (const p of posts) {
     </dl>
     ${p.scene ? `<p class="scene"><span class="tag">情境</span>${esc(p.scene)}</p>` : ''}
     <div class="prose">${p.html}</div>
-    <p class="source">資料來源：<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_name)}</a>（${esc(p.checked || p.date)} 查證）</p>
+    <p class="source">資料來源：<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_name)}</a>${/^https:\/\//.test(p.source2_url || '') ? `、<a href="${esc(p.source2_url)}" target="_blank" rel="noopener">${esc(p.source2_name || '')}</a>` : ''}（${esc(p.checked || p.date)} 查證）</p>
   </article>
   ${subscribeBox()}
   <section class="band"><h2 class="label">繼續讀</h2><div class="grid">${related.map((x) => card(x)).join('')}</div></section>
@@ -214,6 +214,6 @@ fs.writeFileSync(path.join(dist, 'feed.xml'), rss);
 // 機器可讀的文章清單（給電子報腳本與每日回報用）
 fs.writeFileSync(path.join(dist, 'posts.json'), JSON.stringify(posts.map(({ html, body, ...m }) => m), null, 1));
 
-for (const f of ['styles.css', 'app.js', 'nl-preview-76539668.html']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
+for (const f of ['styles.css', 'app.js', 'nl-preview-76539668.html', 'mobile-check.html']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
 fs.writeFileSync(path.join(dist, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
 console.log(`建置完成：顯示 ${posts.length} 則（共 ${allPosts.length} 則，台北今天 ${twNow}），本期日期 ${today}`);

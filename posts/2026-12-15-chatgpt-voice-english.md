@@ -1,5 +1,5 @@
 ---
-title: 下班路上練英文：ChatGPT 語音換新，會等你想、也能被打斷
+title: 下班路上練英文：ChatGPT 語音會等你想、也能被打斷
 date: 2026-12-15
 order: 0
 category: life
@@ -7,7 +7,7 @@ taiwan: yes
 tool: ChatGPT 語音（App 與網頁）
 minutes: 3
 cost: 免費版可用（免費版用較小的模型）
-summary: ChatGPT 語音現在預設用新的 GPT-Live。它會在你停頓時等你，被打斷也不會亂掉，拿來練英文對話比以前自然很多。
+summary: ChatGPT 語音的 GPT-Live 會在你停頓時等你，被打斷也不會亂掉，拿來練英文對話很自然。免費版也能用。
 scene: 下週要跟國外廠商開視訊會議，你想在通勤時先練幾輪英文開場和問答。
 source_name: OpenAI：Introducing GPT-Live
 source_url: https://openai.com/index/introducing-gpt-live/
@@ -16,15 +16,15 @@ checked: 2026-12-15
 
 ## 有什麼不一樣
 
-OpenAI 的新語音模型 GPT-Live 可以邊聽邊說：你停下來想的時候它會等，你插話它就停下來聽。遇到要查資料或比較難的問題，它會交給更強的模型處理再回來回答。12 月起，ChatGPT 語音也改成預設用 GPT-Live，舊的進階語音和標準語音停用。
+OpenAI 的新語音模型 GPT-Live 可以邊聽邊說：你停下來想的時候它會等，你插話它就停下來聽。遇到要查資料或比較難的問題，它會交給更強的模型處理再回來回答。這是 OpenAI 在 7 月推出、全球開放的語音模型。
 
-- 付費方案預設用 GPT-Live-1，免費版用 GPT-Live-1 mini。
+- Go、Plus、Pro 方案預設用 GPT-Live-1，免費版用 GPT-Live-1 mini。
 - 支援 iPhone、Android App 和 ChatGPT 網頁版。
 - 官方提醒：它針對最常用的語言最佳化，其他語言聽起來可能比較不流暢。
 
 ## 3 分鐘開始練
 
-1. 打開 ChatGPT App，點輸入框右邊的語音按鈕。
+1. 打開 ChatGPT App，點輸入框旁的語音按鈕。
 2. 戴上耳機，先把下面這段指令念給它聽，或先打字貼上再開語音。
 3. 練完後跟它說「請用中文整理我今天說錯的 3 個地方」，存起來下次複習。
 

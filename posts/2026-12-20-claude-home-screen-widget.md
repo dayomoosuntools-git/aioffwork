@@ -11,6 +11,8 @@ summary: 在 Claude App 裡用一句話描述你要的小工具，它就幫你�
 scene: 新年想養成每天喝 8 杯水的習慣，市面上的 App 不是廣告太多就是功能太複雜，你只想要桌面上一個按了就加一杯的小方塊。
 source_name: Claude 官方更新紀錄：Ask Claude for a Home Screen widget
 source_url: https://claude.com/changelog/home-screen-widgets-from-claude
+source2_name: Claude 說明中心：iPhone 主畫面小工具
+source2_url: https://support.claude.com/en/articles/18999074-make-your-own-home-screen-widgets-with-claude-for-ios
 checked: 2026-12-15
 ---
 
@@ -38,6 +40,6 @@ Claude App 12 月推出新功能：在對話裡請它做一個「主畫面小工
 ## 小提醒
 
 - 小工具裡輸入的資料只存在那支手機，不會同步；登出、刪 App 或換手機就會不見。
-- 計時和提醒功能不會響鈴或跳通知，別拿它當鬧鐘。
+- Android 官方說明寫明計時和提醒不會響鈴或跳通知，別拿它當鬧鐘。
 - 每個小工具每台裝置一天最多問 Claude 30 次，通常 15 到 60 分鐘更新一次。
 - 要改樣式，回到原本的對話直接說要改哪裡就好。

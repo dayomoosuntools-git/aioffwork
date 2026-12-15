@@ -20,7 +20,8 @@ if (!force && (dayDiff < 0 || dayDiff % cfg.newsletterEveryDays !== 0)) {
   process.exit(0);
 }
 
-const from = new Date(Date.parse(twToday) - (cfg.newsletterEveryDays - 1) * 86400e3).toISOString().slice(0, 10);
+// 收最近 3 天的文章，但第一封只收 12/17 起的（大有 12/15 決定）
+const from = [new Date(Date.parse(twToday) - (cfg.newsletterEveryDays - 1) * 86400e3).toISOString().slice(0, 10), FIRST_ISSUE].sort().pop();
 const posts = fs.readdirSync(path.join(root, 'posts')).filter((f) => f.endsWith('.md')).map((f) => {
   const { meta } = parsePost(fs.readFileSync(path.join(root, 'posts', f), 'utf8'));
   return { ...meta, slug: f.replace(/\.md$/, '') };
@@ -38,39 +39,44 @@ const top = posts.find((p) => p.category === 'work') || posts[0];
 const subject = `AI Off Work 第 ${issueNo} 期｜${top.title}`;
 const label = { work: '工作', life: '生活' };
 
-// 「有話聊」：letters/YYYY-MM-DD.md 有內容才放在最上方，沒有就整塊不出現
+// 「有話聊」：每期都有。letters/YYYY-MM-DD.md 有大有的話就放；沒有就放固定的邀請讀者回信短句，不替他編話
 let letter = '';
 try { letter = fs.readFileSync(path.join(root, 'letters', `${twToday}.md`), 'utf8').trim(); } catch {}
 
+// 信件版型：表格＋行內樣式（信件 App 相容），最寬 600px，手機自動縮
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const C = { ink: '#1b2a4a', text: '#333333', muted: '#6b7280', line: '#e5e7eb', bg: '#f4f1ea', card: '#ffffff', orange: '#e8742c', blue: '#1f4e8c' };
+const FONT = "-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif";
+const week = ['日', '一', '二', '三', '四', '五', '六'][new Date(`${twToday}T00:00:00Z`).getUTCDay()];
+const letterHtml = letter
+  ? letter.split(/\n\s*\n/).map((para) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.75;color:${C.text};">${esc(para.trim()).replace(/\n/g, '<br>')}</p>`).join('')
+  : `<p style="margin:0;font-size:16px;line-height:1.75;color:${C.text};">這一期大有沒有留話。你最近用 AI 有什麼新發現，或卡在哪裡？回覆這封信告訴我們，下一期的有話聊可能就聊你的問題。</p>`;
+const pill = (cat) => `<span style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#ffffff;background:${cat === 'life' ? C.orange : C.blue};">${label[cat] || ''}</span>`;
+const card = (p, i) => `<tr><td style="padding:0 0 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:1px solid ${C.line};border-radius:12px;"><tr><td style="padding:20px;">
+<p style="margin:0 0 10px;">${pill(p.category)}<span style="font-size:13px;color:${C.muted};">&nbsp;&nbsp;第 ${i + 1} 招${p.taiwan === 'yes' ? '・台灣可用' : ''}${p.minutes ? `・約 ${p.minutes} 分鐘` : ''}</span></p>
+<p style="margin:0 0 10px;font-size:19px;line-height:1.45;font-weight:700;color:${C.ink};">${esc(p.title)}</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.75;color:${C.text};">${esc(p.summary)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:8px;background:${C.ink};"><a href="${cfg.baseUrl}/posts/${p.slug}.html" style="display:inline-block;padding:10px 18px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">看做法與指令</a></td></tr></table>
+</td></tr></table></td></tr>`;
+const link = (href, text) => `<a href="${href}" style="color:${C.muted};text-decoration:underline;">${text}</a>`;
+
 const body = [
-  `嗨，這是 AI Off Work 第 ${issueNo} 期（${m}/${d}）。`,
-  '',
-  ...(letter ? ['## 有話聊', '', letter, '', '---', ''] : []),
-  `最近 3 天我們整理了 ${posts.length} 則上班族用得到的 AI 新知，每則都附可直接複製的指令。挑一則今天就試：`,
-  '',
-  ...posts.flatMap((p, i) => [
-    `## ${i + 1}. ${p.title}`,
-    '',
-    `**${label[p.category] || ''}${p.taiwan === 'yes' ? '｜台灣可用' : ''}${p.minutes ? `｜約 ${p.minutes} 分鐘` : ''}**`,
-    '',
-    p.summary,
-    '',
-    `[看做法與指令](${cfg.baseUrl}/posts/${p.slug}.html)`,
-    '',
-  ]),
-  '---',
-  '',
-  '覺得有用，轉寄給同事吧。',
-  '',
-  '**大有牧森選品**  ',
-  '有話聊，把腦袋與生活的好康都給你',
-  '',
-  '---',
-  '',
-  `**${cfg.name}**｜${cfg.tagline}  `,
-  `[過往文章](${cfg.baseUrl}/archive.html) · [電子報存檔](https://buttondown.com/${cfg.buttondownUser}/archive) · [RSS](${cfg.baseUrl}/feed.xml)  `,
-  '找到大有：[YouTube\u00a0@austinchou888](https://www.youtube.com/@austinchou888) · [IG\u00a0@austinchou_eyes](https://www.instagram.com/austinchou_eyes) · [合作信箱](mailto:dayomoosun.studio@gmail.com)  ',
-  '© 2026 大有牧森',
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.bg};"><tr><td align="center" style="padding:24px 12px;font-family:${FONT};">`,
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">`,
+  // 品牌頁首
+  `<tr><td style="padding:0 4px 20px;border-bottom:3px solid ${C.ink};"><p style="margin:0 0 6px;font-size:13px;letter-spacing:1px;color:${C.orange};font-weight:700;">第 ${issueNo} 期・${y}/${m}/${d}（${week}）</p><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;font-weight:700;color:${C.ink};">AI Off Work</p><p style="margin:6px 0 0;font-size:15px;color:${C.muted};">AI 上你的班・每 3 天跟上好用 AI 趨勢</p></td></tr>`,
+  // 大招呼
+  `<tr><td style="padding:28px 4px 24px;"><p style="margin:0 0 10px;font-size:28px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
+  // 有話聊
+  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff7ef;border-left:4px solid ${C.orange};border-radius:8px;"><tr><td style="padding:18px 20px;"><p style="margin:0 0 10px;font-size:17px;font-weight:800;color:${C.orange};">有話聊</p>${letterHtml}</td></tr></table></td></tr>`,
+  // 本期內容
+  `<tr><td style="padding:0 4px 12px;"><p style="margin:0;font-size:14px;font-weight:700;letter-spacing:1px;color:${C.muted};">本期 ${posts.length} 招</p></td></tr>`,
+  ...posts.map(card),
+  // 轉寄＋選品
+  `<tr><td style="padding:8px 4px 24px;text-align:center;"><p style="margin:0 0 16px;font-size:15px;color:${C.text};">覺得有用，轉寄給同事吧。</p><p style="margin:0;font-size:15px;font-weight:700;color:${C.ink};">大有牧森選品</p><p style="margin:4px 0 0;font-size:14px;color:${C.muted};">有話聊，把腦袋與生活的好康都給你</p></td></tr>`,
+  // 頁尾 4 行
+  `<tr><td style="padding:20px 4px 8px;border-top:1px solid ${C.line};font-size:13px;line-height:1.9;color:${C.muted};text-align:center;"><strong style="color:${C.ink};">${cfg.name}</strong>｜${cfg.tagline}<br>${link(`${cfg.baseUrl}/archive.html`, '過往文章')} · ${link(`https://buttondown.com/${cfg.buttondownUser}/archive`, '電子報存檔')} · ${link(`${cfg.baseUrl}/feed.xml`, 'RSS')}<br>找到大有：${link('https://www.youtube.com/@austinchou888', 'YouTube&nbsp;@austinchou888')} · ${link('https://www.instagram.com/austinchou_eyes', 'IG&nbsp;@austinchou_eyes')} · ${link('mailto:dayomoosun.studio@gmail.com', '合作信箱')}<br>© 2026 大有牧森</td></tr>`,
+  `</table></td></tr></table>`,
 ].join('\n');
 
 // 台灣 12:00 = UTC 04:00

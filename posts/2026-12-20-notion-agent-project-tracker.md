@@ -6,7 +6,7 @@ category: work
 taiwan: yes
 tool: Notion Agent（Notion AI，網頁版與桌面版）
 minutes: 3
-cost: Business 方案（每人每月 20 美元）內含；Free 與 Plus 方案可免費試用有限次數
+cost: Business 方案（每人每月 20 美元）內含；Free、Plus 方案有 Notion AI 有限試用
 summary: 在 Notion 裡跟 Notion Agent 描述你要追蹤的專案，它會直接建好有欄位、負責人和檢視方式的資料庫。你只要檢查、微調就能開始用。
 scene: 主管說明年第一季要辦三場客戶活動，叫你先做一個追蹤表，你卻卡在欄位要怎麼設計。
 source_name: Notion 說明中心：Notion Agent
@@ -36,7 +36,7 @@ Notion 介面支援繁體中文，按鈕名稱會跟著你的語言設定改變�
 
 ## 小提醒
 
-- 它不能幫你建資料庫自動化、範本，也不能新增公式、彙整（rollup）、按鈕這類進階欄位，這些要自己設。
+- 它不能幫你建資料庫自動化、範本，也不能新增彙整（rollup）、按鈕這類進階欄位，這些要自己設。
 - 它不會幫你分享頁面或改權限，要給同事看請自己按分享。
 - 免費或 Plus 方案的 AI 次數有限，建議一次把欄位需求講清楚，少來回修改。
 - 預設會用目前頁面當參考，想讓它看更多資料記得用 @ 指定。

@@ -10,7 +10,9 @@ cost: 免費，Windows 內建；文字辨識在你自己的電腦上完成
 summary: Windows 剪取工具的 Text actions 可以辨識截圖裡的文字，還能用 Copy as table 把表格照欄位複製。貼進 Excel 就是一格一格的資料。
 scene: 廠商的報價單只給掃描 PDF，主管要你把 30 個品項的價格整理進 Excel 比價，你正準備一個一個打。
 source_name: Microsoft 支援：使用剪取工具擷取螢幕擷取畫面
-source_url: https://support.microsoft.com/en-us/windows/use-snipping-tool-to-capture-screenshots-00246869-1843-655f-f220-97299b865f6b
+source_url: https://support.microsoft.com/en-us/windows/apps/use-snipping-tool-to-capture-screenshots
+source2_name: Windows Insider 部落格：剪取工具 Copy as table
+source2_url: https://blogs.windows.com/windows-insider/2024/10/18/announcing-windows-11-insider-preview-build-22635-4371-beta-channel/
 checked: 2026-12-15
 ---
 
@@ -40,6 +42,7 @@ checked: 2026-12-15
 
 ## 小提醒
 
-- 官方說明沒有列出支援哪些語言，也沒寫需要哪個 Windows 版本。中文表格第一次用，先拿小範圍試試看。
+- 依 Windows Insider 官方部落格，Copy as table 需要 Windows 11 剪取工具 11.2409.23.0 以上，截圖裡只放一個表格效果最好。
+- 官方沒列出支援哪些語言，中文表格第一次用，先拿小範圍試試看。
 - 截圖要分享給別人前，可以在 Text actions 裡按 **Quick redact（快速遮蔽）**，把 email 和電話號碼遮起來。
 - 金額這種資料，貼完一定要跟原檔逐列對一次。

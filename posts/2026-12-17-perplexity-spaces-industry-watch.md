@@ -11,6 +11,7 @@ summary: 在 Perplexity 開一個 Space，把查資料的規則和參考檔案�
 scene: 你每週都要幫主管整理產業動態，每次打開 AI 都要重新交代「用繁體中文、附來源、只看最近的」，講到自己都煩。
 source_name: Perplexity 說明中心：Spaces
 source_url: https://intercom.help/perplexity-ai/en/articles/10352961-spaces
+draft: true
 checked: 2026-12-15
 ---
 

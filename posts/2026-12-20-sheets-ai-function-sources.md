@@ -11,6 +11,7 @@ summary: 在儲存格輸入 =AI("指令", 範圍)，Gemini 就幫你逐列分類
 scene: 年底要交客戶滿意度報告，問卷匯出 300 多則文字回饋，主管要你分好類、標出負評，明天就要。
 source_name: Google 文件編輯器說明中心：在 Google 試算表中使用 AI 函式
 source_url: https://support.google.com/docs/answer/15877199
+draft: true
 checked: 2026-12-15
 ---
 

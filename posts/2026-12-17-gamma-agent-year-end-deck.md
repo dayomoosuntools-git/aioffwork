@@ -11,6 +11,8 @@ summary: Gamma 10 月改版後，AI 會先問你目標和聽眾、給你看大�
 scene: 下週要跟主管做年終工作報告，成果都記在筆記裡，但你完全不想從空白投影片開始排。
 source_name: Gamma 說明中心：How do I create with agent in Gamma
 source_url: https://help.gamma.app/en/articles/15002203-how-do-i-create-with-agent-in-gamma
+source2_name: Gamma：Introducing Gamma 5
+source2_url: https://gamma.app/insights/introducing-gamma-5-your-story-your-style-your-tools
 checked: 2026-12-15
 ---
 
@@ -23,7 +25,7 @@ Gamma 在 10 月推出 Gamma 5，所有方案都能用。最大的差別是 AI �
 ## 3 步驟做法
 
 1. 在 Gamma 首頁的輸入框貼上下面的指令和你的條列重點。有自己的圖表或照片，點 **+** 選 **Upload Files（上傳檔案）**，它就會用你的圖，不會自己找圖。
-2. 模式維持 **Plan**。AI 會問幾個問題，每題可以點選項或自己打字；懶得回答的題目按 **Decide for me（幫我決定）**。看過計畫、調整好再批准。
+2. 模式維持 **Plan**（用手機瀏覽器時預設是 Express，記得切回 Plan）。AI 會問幾個問題，每題可以點選項或自己打字；懶得回答的題目按 **Decide for me（幫我決定）**。看過計畫、調整好再批准。
 3. 做完後用一般講話的方式改，例如「第 3 張改成長條圖」。只想換配色和版型、不動內容，就跟它說要 restyle（換風格）。
 
 ```prompt

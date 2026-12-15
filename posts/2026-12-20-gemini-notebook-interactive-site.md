@@ -20,7 +20,7 @@ NotebookLM 今年 7 月改名為 Gemini Notebook。11 月 16 日起，它可以�
 
 ## 3 步驟做法
 
-1. 到 notebooklm.google 建立新筆記本，上傳今年的專案報告、業績試算表和重要會議紀錄。先到右上角 **Settings > Output Language（輸出語言）**，選 **Chinese (Traditional)**，產出就會是繁體中文。
+1. 到 notebooklm.google 建立新筆記本，上傳今年的專案報告、業績試算表和重要會議紀錄。先到右上角 **Settings > Output Language（輸出語言）**，選 **Chinese (Traditional)**，產出通常就會是繁體中文。
 2. 在筆記本的對話框輸入下面的指令。開頭的「make me a site」是官方說明的叫法，後面接你要的內容。
 3. 網站做好後，選 **Open in a new tab（在新分頁開啟）** 實際點點看，沒問題再分享給主管或同事。
 
