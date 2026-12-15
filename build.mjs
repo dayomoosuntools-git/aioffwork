@@ -1,0 +1,196 @@
+// AI Off Work 網站建置：把 posts/*.md 轉成報紙式靜態網站，輸出到 dist/
+import fs from 'node:fs';
+import path from 'node:path';
+import { mdToHtml, parsePost } from './src/md.mjs';
+
+const root = path.dirname(new URL(import.meta.url).pathname);
+const cfg = JSON.parse(fs.readFileSync(path.join(root, 'site.config.json'), 'utf8'));
+const dist = path.join(root, 'dist');
+const B = cfg.basePath || '';
+fs.rmSync(dist, { recursive: true, force: true });
+fs.mkdirSync(path.join(dist, 'posts'), { recursive: true });
+
+const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+const CAT = { work: '工作', life: '生活' };
+
+function twDate(d) {
+  const [y, m, day] = d.split('-').map(Number);
+  const w = new Date(Date.UTC(y, m - 1, day)).getUTCDay();
+  return `${y} 年 ${m} 月 ${day} 日 星期${WEEK[w]}`;
+}
+function shortDate(d) { const [, m, day] = d.split('-').map(Number); return `${m}/${day}`; }
+
+function loadPosts() {
+  const dir = path.join(root, 'posts');
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => {
+    const { meta, body } = parsePost(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const slug = f.replace(/\.md$/, '');
+    for (const k of ['title', 'date', 'category', 'summary', 'source_name', 'source_url']) {
+      if (!meta[k]) throw new Error(`${f} 缺少 ${k}`);
+    }
+    if (!/^https:\/\//.test(meta.source_url)) throw new Error(`${f} 的來源網址必須是 https`);
+    return { ...meta, slug, body, html: mdToHtml(body), url: `${B}/posts/${slug}.html`, path: `/posts/${slug}.html` };
+  }).filter((p) => p.draft !== 'true')
+    .sort((a, b) => (b.date + (b.order || '0')).localeCompare(a.date + (a.order || '0')));
+}
+
+const posts = loadPosts();
+let stats = { subscribers: null, updated: null };
+try { stats = JSON.parse(fs.readFileSync(path.join(root, 'data', 'stats.json'), 'utf8')); } catch {}
+let issues = [];
+try { issues = JSON.parse(fs.readFileSync(path.join(root, 'data', 'issues.json'), 'utf8')); } catch {}
+
+const today = posts[0]?.date || new Date().toISOString().slice(0, 10);
+const todayCount = posts.filter((p) => p.date === today).length;
+
+function layout({ title, desc, body, canonical }) {
+  return `<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="website">
+<link rel="canonical" href="${cfg.baseUrl}${canonical}">
+<link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${B}/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${B}/styles.css">
+</head>
+<body>
+${body}
+<script src="${B}/app.js" defer></script>
+</body>
+</html>`;
+}
+
+function masthead(compact = false) {
+  return `<header class="masthead${compact ? ' compact' : ''}">
+  <div class="topline"><span>${twDate(today)}</span><span>每天 07:00 更新 · 今日 ${todayCount} 則</span></div>
+  <a class="brand" href="${B}/"><span class="name">${esc(cfg.name)}</span><span class="sub">${esc(cfg.tagline)}</span></a>
+  <nav class="sections"><a href="${B}/#work">工作</a><a href="${B}/#life">生活</a><a href="${B}/archive.html">往期文章</a><a href="${B}/#subscribe" class="cta">免費訂閱電子報</a></nav>
+</header>`;
+}
+
+function subscribeBox() {
+  const count = stats.subscribers != null ? `<p class="count">目前 <strong>${stats.subscribers}</strong> 位讀者訂閱</p>` : '';
+  return `<section class="subscribe" id="subscribe">
+  <h2>每 3 天一封，把重點送到你信箱</h2>
+  <p>不用每天上網追。電子報整理最近 3 天最值得試的 AI 工具與指令，3 分鐘讀完。</p>
+  <form action="https://buttondown.com/api/emails/embed-subscribe/${cfg.buttondownUser}" method="post" target="_blank" class="form">
+    <label for="bd-email" class="sr">你的 Email</label>
+    <input type="email" name="email" id="bd-email" placeholder="輸入你的 Email" required>
+    <input type="hidden" value="1" name="embed">
+    <button type="submit">訂閱</button>
+  </form>
+  ${count}
+  <p class="fine">隨時可一鍵退訂。我們只寄電子報，不賣你的資料。</p>
+</section>`;
+}
+
+function footer() {
+  return `<footer class="footer">
+  <p><strong>${esc(cfg.name)}</strong>｜${esc(cfg.tagline)}</p>
+  <p>本站由 AI 助理每天自動找題、查證官方來源、改寫與發布；網站與電子報皆自動運作。每則都附官方來源與日期，工具功能與價格以官方最新公告為準。</p>
+  <p><a href="${B}/feed.xml">RSS</a> · <a href="${B}/archive.html">往期文章</a> · <a href="https://buttondown.com/${cfg.buttondownUser}/archive" target="_blank" rel="noopener">電子報存檔</a></p>
+</footer>`;
+}
+
+function tags(p) {
+  return `<span class="kicker ${esc(p.category)}">${CAT[p.category] || ''}</span>${p.taiwan === 'yes' ? '<span class="tw">台灣可用</span>' : ''}`;
+}
+
+function card(p, cls = '') {
+  return `<article class="card ${cls}">
+  <div class="meta">${tags(p)}<time datetime="${p.date}">${shortDate(p.date)}</time></div>
+  <h3><a href="${p.url}">${esc(p.title)}</a></h3>
+  <p>${esc(p.summary)}</p>
+  ${p.tool ? `<p class="tool">工具：${esc(p.tool)}${p.minutes ? ` · ${esc(p.minutes)} 分鐘學會` : ''}</p>` : ''}
+</article>`;
+}
+
+// 首頁
+const lead = posts[0];
+const second = posts.filter((p) => p.date === today && p !== lead);
+const rest = posts.filter((p) => p !== lead && !second.includes(p));
+const work = rest.filter((p) => p.category === 'work').slice(0, 6);
+const life = rest.filter((p) => p.category === 'life').slice(0, 4);
+
+const home = `${masthead()}
+<main class="front">
+  <section class="lead-row">
+    ${lead ? `<article class="lead">
+      <div class="meta">${tags(lead)}<time datetime="${lead.date}">${shortDate(lead.date)}</time></div>
+      <h1><a href="${lead.url}">${esc(lead.title)}</a></h1>
+      <p class="dek">${esc(lead.summary)}</p>
+      ${lead.scene ? `<p class="scene"><span>情境</span>${esc(lead.scene)}</p>` : ''}
+      <a class="more" href="${lead.url}">看完整做法與指令</a>
+    </article>` : '<p>第一則文章準備中。</p>'}
+    <aside class="side">
+      <h2 class="label">今日還有</h2>
+      ${second.map((p) => card(p, 'tight')).join('') || '<p class="muted">今天只有一則。</p>'}
+      ${issues.length ? `<h2 class="label">最新電子報</h2><ul class="issues">${issues.slice(0, 3).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.subject)}</a><span>${shortDate(x.date)}</span></li>`).join('')}</ul>` : ''}
+    </aside>
+  </section>
+  <section class="band" id="work"><h2 class="label">工作</h2><div class="grid">${work.map((p) => card(p)).join('') || '<p class="muted">更多文章陸續更新。</p>'}</div></section>
+  <section class="band" id="life"><h2 class="label">生活</h2><div class="grid">${life.map((p) => card(p)).join('') || '<p class="muted">更多文章陸續更新。</p>'}</div></section>
+  ${subscribeBox()}
+</main>
+${footer()}`;
+fs.writeFileSync(path.join(dist, 'index.html'), layout({ title: `${cfg.name}｜${cfg.tagline}`, desc: cfg.description, body: home, canonical: '/' }));
+
+// 文章頁
+for (const p of posts) {
+  const idx = posts.indexOf(p);
+  const related = posts.filter((x) => x !== p).slice(0, 3);
+  const body = `${masthead(true)}
+<main class="article">
+  <article>
+    <div class="meta">${tags(p)}<time datetime="${p.date}">${twDate(p.date)}</time></div>
+    <h1>${esc(p.title)}</h1>
+    <p class="dek">${esc(p.summary)}</p>
+    <dl class="facts">
+      ${p.tool ? `<div><dt>工具</dt><dd>${esc(p.tool)}</dd></div>` : ''}
+      ${p.minutes ? `<div><dt>學會時間</dt><dd>約 ${esc(p.minutes)} 分鐘</dd></div>` : ''}
+      ${p.cost ? `<div><dt>費用</dt><dd>${esc(p.cost)}</dd></div>` : ''}
+    </dl>
+    ${p.scene ? `<p class="scene"><span>情境</span>${esc(p.scene)}</p>` : ''}
+    <div class="prose">${p.html}</div>
+    <p class="source">資料來源：<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_name)}</a>（${esc(p.checked || p.date)} 查證）</p>
+  </article>
+  ${subscribeBox()}
+  <section class="band"><h2 class="label">繼續讀</h2><div class="grid">${related.map((x) => card(x)).join('')}</div></section>
+</main>
+${footer()}`;
+  fs.writeFileSync(path.join(dist, 'posts', `${p.slug}.html`), layout({ title: `${p.title}｜${cfg.name}`, desc: p.summary, body, canonical: p.path }));
+}
+
+// 往期文章
+const byDate = {};
+for (const p of posts) (byDate[p.date] ||= []).push(p);
+const archive = `${masthead(true)}
+<main class="archive"><h1>往期文章</h1>
+${Object.keys(byDate).sort().reverse().map((d) => `<section><h2>${twDate(d)}</h2><ul>${byDate[d].map((p) => `<li>${tags(p)} <a href="${p.url}">${esc(p.title)}</a></li>`).join('')}</ul></section>`).join('')}
+${subscribeBox()}
+</main>
+${footer()}`;
+fs.writeFileSync(path.join(dist, 'archive.html'), layout({ title: `往期文章｜${cfg.name}`, desc: cfg.description, body: archive, canonical: '/archive.html' }));
+
+// RSS
+const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>${esc(cfg.name)}</title><link>${cfg.baseUrl}</link><description>${esc(cfg.description)}</description><language>zh-TW</language>
+${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${cfg.baseUrl}${p.path}</link><guid>${cfg.baseUrl}${p.path}</guid><pubDate>${new Date(p.date + 'T07:00:00+08:00').toUTCString()}</pubDate><description>${esc(p.summary)}</description></item>`).join('\n')}
+</channel></rss>`;
+fs.writeFileSync(path.join(dist, 'feed.xml'), rss);
+
+// 機器可讀的文章清單（給電子報腳本與每日回報用）
+fs.writeFileSync(path.join(dist, 'posts.json'), JSON.stringify(posts.map(({ html, body, ...m }) => m), null, 1));
+
+for (const f of ['styles.css', 'app.js']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
+fs.writeFileSync(path.join(dist, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
+console.log(`建置完成：${posts.length} 則文章，最新日期 ${today}`);

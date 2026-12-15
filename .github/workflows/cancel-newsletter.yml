@@ -1,0 +1,20 @@
+name: 取消今天的電子報
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/cancel-newsletter.mjs
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+      - run: |
+          git config user.name "aioffwork-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add newsletter || true
+          git diff --cached --quiet || (git commit -m "取消電子報" && git push)

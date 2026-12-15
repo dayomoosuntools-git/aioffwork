@@ -1,0 +1,28 @@
+name: 電子報排程（每 3 天）
+on:
+  schedule:
+    - cron: '30 1 * * *'   # 台灣 09:30：寄送日才會排程，12:00 寄出
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '不是寄送日也強制排程'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/newsletter.mjs ${{ inputs.force && '--force' || '' }}
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+      - name: 存回排程紀錄
+        run: |
+          git config user.name "aioffwork-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add newsletter data || true
+          git diff --cached --quiet || (git commit -m "電子報排程紀錄" && git push)
