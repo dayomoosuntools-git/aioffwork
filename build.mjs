@@ -81,7 +81,6 @@ function masthead(compact = false) {
 }
 
 function subscribeBox() {
-  const count = stats.subscribers != null ? `<p class="count">目前 <strong>${stats.subscribers}</strong> 位讀者訂閱</p>` : '';
   return `<section class="subscribe" id="subscribe">
   <h2>每 3 天就跟上好用 AI 趨勢</h2>
   <p>不用每天上網追。電子報整理最近 3 天最值得試的 AI 工具與指令，3 分鐘讀完。</p>
@@ -91,7 +90,6 @@ function subscribeBox() {
     <input type="hidden" value="1" name="embed">
     <button type="submit">訂閱</button>
   </form>
-  ${count}
   <p class="brandline">大有牧森選品｜加入有話聊，之後任何生活或工作好康都寄給你。</p>
   <p class="fine">隨時可一鍵退訂。我們只寄電子報，不賣你的資料。</p>
 </section>`;
