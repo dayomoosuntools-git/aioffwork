@@ -91,7 +91,7 @@ function subscribeBox() {
     <button type="submit">訂閱</button>
   </form>
   <p class="brandline">大有牧森選品｜有話聊，把腦袋與生活的好康都給你</p>
-  <p class="fine">隨時可一鍵退訂。我們只寄電子報，不賣你的資料。</p>
+  <p class="fine">隨時可一鍵退訂，信箱只用來寄電子報。</p>
 </section>`;
 }
 
