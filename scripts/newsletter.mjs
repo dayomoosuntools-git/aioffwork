@@ -69,7 +69,7 @@ const body = [
   '',
   `**${cfg.name}**｜${cfg.tagline}  `,
   `[過往文章](${cfg.baseUrl}/archive.html) · [電子報存檔](https://buttondown.com/${cfg.buttondownUser}/archive) · [RSS](${cfg.baseUrl}/feed.xml)  `,
-  '找到大有：[YouTube @austinchou888](https://www.youtube.com/@austinchou888) · [IG @austinchou_eyes](https://www.instagram.com/austinchou_eyes) · [合作信箱](mailto:dayomoosun.studio@gmail.com)  ',
+  '找到大有：[YouTube\u00a0@austinchou888](https://www.youtube.com/@austinchou888) · [IG\u00a0@austinchou_eyes](https://www.instagram.com/austinchou_eyes) · [合作信箱](mailto:dayomoosun.studio@gmail.com)  ',
   '© 2026 大有牧森',
 ].join('\n');
 
