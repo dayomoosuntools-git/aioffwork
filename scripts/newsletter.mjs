@@ -60,11 +60,17 @@ const body = [
   ]),
   '---',
   '',
-  `這份電子報由 AI 助理自動彙整與寄出。網站每 3 天更新一批：${cfg.baseUrl}`,
-  '',
   '覺得有用，轉寄給同事吧。',
   '',
-  '大有牧森選品｜有話聊，把腦袋與生活的好康都給你',
+  '**大有牧森選品**  ',
+  '有話聊，把腦袋與生活的好康都給你',
+  '',
+  '---',
+  '',
+  `**${cfg.name}**｜${cfg.tagline}  `,
+  `[過往文章](${cfg.baseUrl}/archive.html) · [電子報存檔](https://buttondown.com/${cfg.buttondownUser}/archive) · [RSS](${cfg.baseUrl}/feed.xml)  `,
+  '找到大有：[YouTube @austinchou888](https://www.youtube.com/@austinchou888) · [IG @austinchou_eyes](https://www.instagram.com/austinchou_eyes) · [合作信箱](mailto:dayomoosun.studio@gmail.com)  ',
+  '© 2026 大有牧森',
 ].join('\n');
 
 // 台灣 12:00 = UTC 04:00
