@@ -14,7 +14,7 @@ fs.mkdirSync(path.join(dist, 'posts'), { recursive: true });
 const ASSET_V = (await import('node:crypto')).createHash('md5').update(fs.readFileSync(new URL('./src/styles.css', import.meta.url))).update(fs.readFileSync(new URL('./src/app.js', import.meta.url))).digest('hex').slice(0, 8);
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // 手機排版：最後幾個字綁在一起，避免最後一行只剩一兩個字
-const tailAt = (c) => { let i = Math.max(0, c.length - 4); while (i > 0 && /[A-Za-z0-9/.:@-]/.test(c[i - 1]) && /[A-Za-z0-9/.:@-]/.test(c[i])) i--; return i; };
+const tailAt = (c) => { const min = Math.max(0, c.length - 16); let i = Math.max(0, c.length - 4); while (i > min && /[A-Za-z0-9/.:@ -]/.test(c[i - 1])) i--; while (c[i] === ' ') i++; return i; };
 const tidy = (s = '') => { const c = Array.from(String(s)); if (c.length < 8) return esc(s); const i = tailAt(c); return esc(c.slice(0, i).join('')) + '<span class="nw">' + esc(c.slice(i).join('')) + '</span>'; };
 // 選品句：只在詞組之間斷行
 const BRANDLINE = '<span class="nb">大有牧森選品｜</span><span class="nb">有話聊，</span><span class="nb">把腦袋與生活的好康都給你</span>';
@@ -90,7 +90,7 @@ function masthead(compact = false) {
 function subscribeBox() {
   return `<section class="subscribe" id="subscribe">
   <h2>每 3 天就跟上好用 AI 趨勢</h2>
-  <p>${tidy('不用每天上網追。電子報整理最近 3 天最值得試的 AI 工具與指令，3 分鐘讀完。')}</p>
+  <p><span class="nb">不用每天上網追。</span><span class="nb">電子報整理最近 3 天</span><span class="nb">最值得試的 AI 工具與指令，</span><span class="nb">3 分鐘讀完。</span></p>
   <form action="https://buttondown.com/api/emails/embed-subscribe/${cfg.buttondownUser}" method="post" class="form">
     <label for="bd-email" class="sr">你的 Email</label>
     <input type="email" name="email" id="bd-email" placeholder="輸入你的 Email" required>
@@ -138,7 +138,7 @@ const home = `${masthead()}
       <div class="meta">${tags(lead)}<time datetime="${lead.date}">${shortDate(lead.date)}</time></div>
       <h1><a href="${lead.url}">${tidy(lead.title)}</a></h1>
       <p class="dek">${tidy(lead.summary)}</p>
-      ${lead.scene ? `<p class="scene"><span>情境</span>${tidy(lead.scene)}</p>` : ''}
+      ${lead.scene ? `<p class="scene"><span class="tag">情境</span>${tidy(lead.scene)}</p>` : ''}
       <a class="more" href="${lead.url}">看完整做法與指令</a>
     </article>` : '<p>第一則文章準備中。</p>'}
     <aside class="side">
@@ -169,7 +169,7 @@ for (const p of posts) {
       ${p.minutes ? `<div><dt>學會時間</dt><dd>約 ${esc(p.minutes)} 分鐘</dd></div>` : ''}
       ${p.cost ? `<div><dt>費用</dt><dd>${esc(p.cost)}</dd></div>` : ''}
     </dl>
-    ${p.scene ? `<p class="scene"><span>情境</span>${esc(p.scene)}</p>` : ''}
+    ${p.scene ? `<p class="scene"><span class="tag">情境</span>${esc(p.scene)}</p>` : ''}
     <div class="prose">${p.html}</div>
     <p class="source">資料來源：<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_name)}</a>（${esc(p.checked || p.date)} 查證）</p>
   </article>
