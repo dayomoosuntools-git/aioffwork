@@ -196,7 +196,7 @@ fs.writeFileSync(path.join(dist, 'subscribed.html'), layout({ title: `差一步�
 ]) }));
 fs.writeFileSync(path.join(dist, 'welcome.html'), layout({ title: `訂閱完成｜${cfg.name}`, desc: cfg.description, canonical: '/welcome.html', body: notice('訂閱完成，歡迎加入', [
   '之後每 3 天，你會在中午收到一封電子報，整理最近最值得試的 AI 工具與指令，3 分鐘讀完。',
-  '大有牧森選品｜加入有話聊，之後任何生活或工作好康都寄給你。',
+  '大有牧森選品｜有話聊，把腦袋與生活的好康都給你',
 ]) }));
 
 // RSS
