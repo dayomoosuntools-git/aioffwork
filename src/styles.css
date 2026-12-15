@@ -59,6 +59,7 @@ a:hover{color:var(--accent)}
 .form input[type=email]{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--ink);border-radius:2px;background:var(--paper)}
 .form button{font:inherit;font-weight:700;padding:12px 22px;border:0;border-radius:2px;background:var(--accent);color:#fff;cursor:pointer}
 .subscribe .count{color:var(--ink)}
+.subscribe .brandline{font-size:14px;color:var(--ink);font-weight:500;margin:0 0 6px}
 .subscribe .fine{font-size:13px;margin:0}
 
 /* 文章頁 */
