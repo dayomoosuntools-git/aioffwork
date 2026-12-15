@@ -10,6 +10,8 @@ const B = cfg.basePath || '';
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, 'posts'), { recursive: true });
 
+// 樣式檔加版本號，改版後手機不會讀到舊的樣式
+const ASSET_V = (await import('node:crypto')).createHash('md5').update(fs.readFileSync(new URL('./src/styles.css', import.meta.url))).update(fs.readFileSync(new URL('./src/app.js', import.meta.url))).digest('hex').slice(0, 8);
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // 手機排版：最後幾個字綁在一起，避免最後一行只剩一兩個字
 const tailAt = (c) => { let i = Math.max(0, c.length - 4); while (i > 0 && /[A-Za-z0-9/.:@-]/.test(c[i - 1]) && /[A-Za-z0-9/.:@-]/.test(c[i])) i--; return i; };
@@ -68,11 +70,11 @@ function layout({ title, desc, body, canonical }) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${B}/styles.css">
+<link rel="stylesheet" href="${B}/styles.css?v=${ASSET_V}">
 </head>
 <body>
 ${body}
-<script src="${B}/app.js" defer></script>
+<script src="${B}/app.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
 }
