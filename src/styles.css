@@ -151,3 +151,4 @@ h1,h2,h3,.dek,.brandline,.fine,.notice p{text-wrap:balance}
 p,li{text-wrap:pretty}
 .nw{white-space:nowrap}
 .nb{display:inline-block}
+.footer a{white-space:nowrap}
