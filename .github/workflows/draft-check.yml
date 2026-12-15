@@ -1,0 +1,19 @@
+name: 電子報版面驗證（只建草稿再刪除，不寄出）
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '要驗證哪一天的電子報'
+        default: '2026-12-17'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/newsletter.mjs --dry-run --force --date=${{ inputs.date }} > /dev/null && node scripts/draft-check.mjs ${{ inputs.date }}
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}

@@ -12,7 +12,9 @@ const dry = args.has('--dry-run');
 const force = args.has('--force');
 
 const FIRST_ISSUE = '2026-12-17'; // 第一封
-const now = new Date();
+// --date=YYYY-MM-DD 只在試跑時用，模擬某一天產生的內容
+const dateArg = [...args].find((a) => a.startsWith('--date='));
+const now = dry && dateArg ? new Date(`${dateArg.slice(7)}T03:00:00Z`) : new Date();
 const twToday = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 const dayDiff = Math.round((Date.parse(twToday) - Date.parse(FIRST_ISSUE)) / 86400e3);
 if (!force && (dayDiff < 0 || dayDiff % cfg.newsletterEveryDays !== 0)) {
@@ -88,7 +90,7 @@ fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.md`), `# ${subject}\n
 
 if (dry) {
   console.log(`[試跑] 主旨：${subject}\n${body}`);
-  fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.json`), JSON.stringify(record, null, 2));
+  fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.json`), JSON.stringify({ ...record, body }, null, 2));
   process.exit(0);
 }
 
