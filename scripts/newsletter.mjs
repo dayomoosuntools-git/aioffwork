@@ -98,6 +98,31 @@ const key = process.env.BUTTONDOWN_API_KEY;
 if (!key) { console.error('缺少 BUTTONDOWN_API_KEY'); process.exit(1); }
 if (publish <= now) { console.error('預定寄出時間已過，停止，避免立刻寄出。'); process.exit(1); }
 
+// 寄出前確認每篇文章頁都已上線（12/17 08:05 重建才會上架）。沒上線就觸發重建、每分鐘再查，最多 20 次；還是不行就不排程
+const missing = async () => {
+  const bad = [];
+  for (const p of posts) {
+    const r = await fetch(`${cfg.baseUrl}/posts/${p.slug}.html?check=${Date.now()}`, { method: 'GET', redirect: 'follow' }).catch(() => null);
+    if (!r || r.status !== 200) bad.push(p.slug);
+  }
+  return bad;
+};
+let bad = await missing();
+if (bad.length && process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY) {
+  console.log(`文章頁還沒上線（${bad.length} 篇），觸發網站重建`);
+  await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/deploy.yml/dispatches`, {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'main' }),
+  }).catch(() => {});
+}
+for (let i = 0; bad.length && i < 20; i++) { await new Promise((r) => setTimeout(r, 60e3)); bad = await missing(); }
+if (bad.length) {
+  record.status = 'blocked';
+  record.reason = `文章頁沒上線，不寄：${bad.join(', ')}`;
+  fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.json`), JSON.stringify(record, null, 2));
+  console.error(record.reason);
+  process.exit(1);
+}
+
 const res = await fetch('https://api.buttondown.com/v1/emails', {
   method: 'POST',
   headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json', 'X-Buttondown-Live-Dangerously': 'true' },

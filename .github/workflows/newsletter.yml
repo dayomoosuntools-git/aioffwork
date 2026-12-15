@@ -10,6 +10,7 @@ on:
         default: false
 permissions:
   contents: write
+  actions: write
 jobs:
   schedule:
     runs-on: ubuntu-latest
@@ -20,7 +21,9 @@ jobs:
       - run: node scripts/newsletter.mjs ${{ inputs.force && '--force' || '' }}
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: 存回排程紀錄
+        if: always()
         run: |
           git config user.name "aioffwork-bot"
           git config user.email "actions@users.noreply.github.com"
