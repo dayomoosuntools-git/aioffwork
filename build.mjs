@@ -76,7 +76,7 @@ function masthead(compact = false) {
   return `<header class="masthead${compact ? ' compact' : ''}">
   <div class="topline"><span>${twDate(today)}</span><span>每 3 天更新 · 本期 ${todayCount} 則</span></div>
   <a class="brand" href="${B}/"><span class="name">${esc(cfg.name)}</span><span class="sub">${esc(cfg.tagline)}</span></a>
-  <nav class="sections"><a href="${B}/#work">工作</a><a href="${B}/#life">生活</a><a href="${B}/archive.html">往期文章</a><a href="${B}/#subscribe" class="cta">免費訂閱</a></nav>
+  <nav class="sections"><a href="${B}/#work">工作</a><a href="${B}/#life">生活</a><a href="${B}/archive.html">過往文章</a><a href="${B}/#subscribe" class="cta">免費訂閱</a></nav>
 </header>`;
 }
 
@@ -98,7 +98,7 @@ function subscribeBox() {
 function footer() {
   return `<footer class="footer">
   <p><strong>${esc(cfg.name)}</strong>｜${esc(cfg.tagline)}</p>
-  <p><a href="${B}/archive.html">往期文章</a> · <a href="https://buttondown.com/${cfg.buttondownUser}/archive" target="_blank" rel="noopener">電子報存檔</a> · <a href="${B}/feed.xml">RSS</a></p>
+  <p><a href="${B}/archive.html">過往文章</a> · <a href="https://buttondown.com/${cfg.buttondownUser}/archive" target="_blank" rel="noopener">電子報存檔</a> · <a href="${B}/feed.xml">RSS</a></p>
   <p>找到大有：<a href="https://www.youtube.com/@austinchou888" target="_blank" rel="noopener">YouTube @austinchou888</a> · <a href="https://www.instagram.com/austinchou_eyes" target="_blank" rel="noopener">IG @austinchou_eyes</a> · <a href="mailto:dayomoosun.studio@gmail.com">合作信箱</a></p>
   <p class="copy">© 2026 大有牧森</p>
 </footer>`;
@@ -173,16 +173,16 @@ ${footer()}`;
   fs.writeFileSync(path.join(dist, 'posts', `${p.slug}.html`), layout({ title: `${p.title}｜${cfg.name}`, desc: p.summary, body, canonical: p.path }));
 }
 
-// 往期文章
+// 過往文章
 const byDate = {};
 for (const p of posts) (byDate[p.date] ||= []).push(p);
 const archive = `${masthead(true)}
-<main class="archive"><h1>往期文章</h1>
+<main class="archive"><h1>過往文章</h1>
 ${Object.keys(byDate).sort().reverse().map((d) => `<section><h2>${twDate(d)}</h2><ul>${byDate[d].map((p) => `<li>${tags(p)} <a href="${p.url}">${esc(p.title)}</a></li>`).join('')}</ul></section>`).join('')}
 ${subscribeBox()}
 </main>
 ${footer()}`;
-fs.writeFileSync(path.join(dist, 'archive.html'), layout({ title: `往期文章｜${cfg.name}`, desc: cfg.description, body: archive, canonical: '/archive.html' }));
+fs.writeFileSync(path.join(dist, 'archive.html'), layout({ title: `過往文章｜${cfg.name}`, desc: cfg.description, body: archive, canonical: '/archive.html' }));
 
 // 訂閱後的中文頁（Buttondown 設定 redirect 到這兩頁）
 const notice = (h, paras) => `${masthead(true)}

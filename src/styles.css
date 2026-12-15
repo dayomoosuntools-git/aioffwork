@@ -83,7 +83,7 @@ a:hover{color:var(--accent)}
 .prompt pre{margin:0;padding:16px;white-space:pre-wrap;word-break:break-word;font-family:var(--sans);font-size:16px;line-height:1.8}
 .source{font-size:14px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px;margin-top:28px}
 
-/* 往期 */
+/* 過往 */
 .archive h1{font-family:var(--serif);font-size:36px}
 .archive h2{font-size:16px;border-top:2px solid var(--ink);padding-top:8px}
 .archive ul{list-style:none;padding:0}
