@@ -215,5 +215,6 @@ fs.writeFileSync(path.join(dist, 'feed.xml'), rss);
 fs.writeFileSync(path.join(dist, 'posts.json'), JSON.stringify(posts.map(({ html, body, ...m }) => m), null, 1));
 
 for (const f of ['styles.css', 'app.js', 'nl-preview-b590c700.html']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
+fs.cpSync(path.join(root, 'src', 'nl'), path.join(dist, 'nl'), { recursive: true }); // 電子報用的圖片
 fs.writeFileSync(path.join(dist, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
 console.log(`建置完成：顯示 ${posts.length} 則（共 ${allPosts.length} 則，台北今天 ${twNow}），本期日期 ${today}`);
