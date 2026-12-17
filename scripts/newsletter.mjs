@@ -58,13 +58,14 @@ const letterHtml = letter
   : `<p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這一期大有沒有留話。你最近用 AI 有什麼新發現，或卡在哪裡？回覆這封信告訴我們，下一期的有話聊可能就聊你的問題。</p>`;
 // 顏色元素用圖片：Gmail 深色模式不會反轉圖片顏色（大有 12/17 決定）
 const IMG = `${cfg.baseUrl}/nl`;
-const pill = (cat) => `<img src="${IMG}/tag-${cat === 'life' ? 'life' : 'work'}.png" width="44" height="24" alt="${label[cat] || ''}" style="display:inline-block;width:44px;height:24px;border:0;vertical-align:middle;">`;
+const V = 2; // 圖片改了就加 1，避免信箱快取舊圖
+const pill = (cat) => `<img src="${IMG}/tag-${cat === 'life' ? 'life' : 'work'}.png?v=${V}" width="44" height="24" alt="${label[cat] || ''}" style="display:inline-block;width:44px;height:24px;border:0;vertical-align:middle;">`;
 const nb = (t) => `<span style="white-space:nowrap;">${t}</span>`;
 const card = (p, i) => `<tr><td style="padding:0 0 14px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:1px solid ${C.line};border-radius:12px;border-collapse:separate;"><tr><td style="padding:16px;">
 <p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:${C.muted};">${pill(p.category)}&nbsp;&nbsp;${[`第&nbsp;${i + 1}&nbsp;招`, p.taiwan === 'yes' ? '台灣可用' : '', p.minutes ? `約&nbsp;${p.minutes}&nbsp;分鐘` : ''].filter(Boolean).map(nb).join('・')}</p>
 <p style="margin:0 0 8px;font-size:19px;line-height:1.45;font-weight:700;text-wrap:balance;color:${C.ink};">${esc(p.title)}</p>
 <p style="margin:0 0 14px;font-size:15px;line-height:1.75;text-wrap:pretty;color:${C.text};">${esc(p.summary)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td><a href="${cfg.baseUrl}/posts/${p.slug}.html" style="display:inline-block;text-decoration:none;"><img src="${IMG}/button.png" width="126" height="42" alt="看做法與指令" style="display:block;width:126px;height:42px;border:0;"></a></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td><a href="${cfg.baseUrl}/posts/${p.slug}.html" style="display:inline-block;text-decoration:none;"><img src="${IMG}/button.png?v=${V}" width="126" height="42" alt="看做法與指令" style="display:block;width:126px;height:42px;border:0;"></a></td></tr></table>
 </td></tr></table></td></tr>`;
 const link = (href, text) => `<a href="${href}" style="color:${C.muted};text-decoration:underline;">${text}</a>`;
 
@@ -75,7 +76,7 @@ const body = [
   // 沒有大有的信時才放大招呼；有信就直接從有話聊開始（大有 12/17 要求）
   letter ? '' : `<tr><td style="padding:4px 0 20px;"><p style="margin:0 0 8px;font-size:26px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
   // 有話聊：黃底標題＋黑框白底
-  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td style="padding:16px 16px 6px;background:${C.card};border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
+  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td style="padding:16px 16px 6px;background:${C.card};border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容
   `<tr><td style="padding:0 2px 10px;"><p style="margin:0;font-size:14px;font-weight:700;letter-spacing:1px;color:${C.muted};">本期 ${posts.length} 招</p></td></tr>`,
   ...posts.map(card),
@@ -88,7 +89,7 @@ const body = [
     ['icon-youtube', 'YouTube', 'https://www.youtube.com/@austinchou888', 'https://www.youtube.com/@austinchou888'],
     ['icon-instagram', 'Instagram', 'https://www.instagram.com/austinchou_eyes', 'https://www.instagram.com/austinchou_eyes'],
     ['icon-mail', '合作信箱', 'mailto:dayomoosun.studio@gmail.com', 'dayomoosun.studio@gmail.com'],
-  ].map(([icon, alt, href, text]) => `<tr><td style="padding:4px 8px 4px 0;vertical-align:middle;"><img src="${IMG}/${icon}.png" width="20" height="20" alt="${alt}" style="display:block;width:20px;height:20px;border:0;"></td><td style="padding:4px 0;vertical-align:middle;font-size:13px;line-height:1.4;white-space:nowrap;">${link(href, text)}</td></tr>`).join('')}</table></td></tr>`,
+  ].map(([icon, alt, href, text]) => `<tr><td style="padding:4px 8px 4px 0;vertical-align:middle;"><img src="${IMG}/${icon}.png?v=${V}" width="20" height="20" alt="${alt}" style="display:block;width:20px;height:20px;border:0;"></td><td style="padding:4px 0;vertical-align:middle;font-size:13px;line-height:1.4;white-space:nowrap;">${link(href, text)}</td></tr>`).join('')}</table></td></tr>`,
   `<tr><td style="padding:6px 0 10px;font-size:13px;color:${C.muted};text-align:center;">© 2026 大有牧森</td></tr>`,
   `</table></td></tr></table>`,
 ].join('\n');
