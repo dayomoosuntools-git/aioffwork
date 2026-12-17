@@ -69,7 +69,8 @@ const body = [
   // 品牌頁首
   `<tr><td style="padding:0 4px 20px;border-bottom:3px solid ${C.ink};"><p style="margin:0 0 6px;font-size:13px;letter-spacing:1px;color:${C.orange};font-weight:700;">第 ${issueNo} 期・${y}/${m}/${d}（${week}）</p><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;font-weight:700;color:${C.ink};">AI Off Work</p><p style="margin:6px 0 0;font-size:15px;color:${C.muted};">AI 上你的班・每 3 天跟上好用 AI 趨勢</p></td></tr>`,
   // 大招呼
-  `<tr><td style="padding:28px 4px 24px;"><p style="margin:0 0 10px;font-size:28px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
+  // 有話聊本身就有大有的招呼，有信時不再放大招呼（大有 12/17 要求）
+  letter ? `<tr><td style="padding:24px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>` : `<tr><td style="padding:28px 4px 24px;"><p style="margin:0 0 10px;font-size:28px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
   // 有話聊
   `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:10px 20px;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><p style="margin:0;font-size:18px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.black};">有話聊：真人跟你講講話</p></td></tr><tr><td style="padding:16px 20px 18px;background:#ffffff;border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容
