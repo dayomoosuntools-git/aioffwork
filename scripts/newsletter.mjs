@@ -38,7 +38,8 @@ if (posts.length === 0) {
 const [y, m, d] = twToday.split('-').map(Number);
 const issueNo = Math.floor(Math.max(dayDiff, 0) / cfg.newsletterEveryDays) + 1;
 const top = posts.find((p) => p.category === 'work') || posts[0];
-const subject = `AI Off Work 第 ${issueNo} 期｜${top.title}`;
+// 主旨直接用標題；期數與日期放信末小字（大有 12/17 要求）
+const subject = top.title;
 const label = { work: '工作', life: '生活' };
 
 // 「有話聊」：每期都有。letters/YYYY-MM-DD.md 有大有的話就放；沒有就放固定的邀請讀者回信短句，不替他編話
@@ -55,36 +56,37 @@ const letterHtml = letter
   ? letter.split(/\n\s*\n/).map((para) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">${esc(para.trim()).replace(/\n/g, '<br>')}</p>`).join('')
   : `<p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這一期大有沒有留話。你最近用 AI 有什麼新發現，或卡在哪裡？回覆這封信告訴我們，下一期的有話聊可能就聊你的問題。</p>`;
 const pill = (cat) => `<span style="display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#ffffff;background:${cat === 'life' ? C.orange : C.blue};">${label[cat] || ''}</span>`;
-const card = (p, i) => `<tr><td style="padding:0 0 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:1px solid ${C.line};border-radius:12px;"><tr><td style="padding:20px;">
-<p style="margin:0 0 10px;">${pill(p.category)}<span style="font-size:13px;color:${C.muted};">&nbsp;&nbsp;第 ${i + 1} 招${p.taiwan === 'yes' ? '・台灣可用' : ''}${p.minutes ? `・約 ${p.minutes} 分鐘` : ''}</span></p>
-<p style="margin:0 0 10px;font-size:19px;line-height:1.45;font-weight:700;text-wrap:balance;color:${C.ink};">${esc(p.title)}</p>
-<p style="margin:0 0 16px;font-size:15px;line-height:1.75;text-wrap:pretty;color:${C.text};">${esc(p.summary)}</p>
+const nb = (t) => `<span style="white-space:nowrap;">${t}</span>`;
+const card = (p, i) => `<tr><td style="padding:0 0 14px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:1px solid ${C.line};border-radius:12px;border-collapse:separate;"><tr><td style="padding:16px;">
+<p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:${C.muted};">${pill(p.category)}&nbsp;&nbsp;${[`第&nbsp;${i + 1}&nbsp;招`, p.taiwan === 'yes' ? '台灣可用' : '', p.minutes ? `約&nbsp;${p.minutes}&nbsp;分鐘` : ''].filter(Boolean).map(nb).join('・')}</p>
+<p style="margin:0 0 8px;font-size:19px;line-height:1.45;font-weight:700;text-wrap:balance;color:${C.ink};">${esc(p.title)}</p>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.75;text-wrap:pretty;color:${C.text};">${esc(p.summary)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:8px;background:${C.ink};"><a href="${cfg.baseUrl}/posts/${p.slug}.html" style="display:inline-block;padding:10px 18px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">看做法與指令</a></td></tr></table>
 </td></tr></table></td></tr>`;
 const link = (href, text) => `<a href="${href}" style="color:${C.muted};text-decoration:underline;">${text}</a>`;
 
+// 外層不加底色、不內縮：Gmail 已有左右邊距，再包一層會讓內文變窄（12/17 實寄問題）
 const body = [
-  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.bg};"><tr><td align="center" style="padding:24px 12px;font-family:${FONT};">`,
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:0;font-family:${FONT};">`,
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">`,
-  // 品牌頁首
-  `<tr><td style="padding:0 4px 20px;border-bottom:3px solid ${C.ink};"><p style="margin:0 0 6px;font-size:13px;letter-spacing:1px;color:${C.orange};font-weight:700;">第 ${issueNo} 期・${y}/${m}/${d}（${week}）</p><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;font-weight:700;color:${C.ink};">AI Off Work</p><p style="margin:6px 0 0;font-size:15px;color:${C.muted};">AI 上你的班・每 3 天跟上好用 AI 趨勢</p></td></tr>`,
-  // 大招呼
-  // 有話聊本身就有大有的招呼，有信時不再放大招呼（大有 12/17 要求）
-  letter ? `<tr><td style="padding:24px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>` : `<tr><td style="padding:28px 4px 24px;"><p style="margin:0 0 10px;font-size:28px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
-  // 有話聊
-  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:10px 20px;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><p style="margin:0;font-size:18px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.black};">有話聊：真人跟你講講話</p></td></tr><tr><td style="padding:16px 20px 18px;background:#ffffff;border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
+  // 沒有大有的信時才放大招呼；有信就直接從有話聊開始（大有 12/17 要求）
+  letter ? '' : `<tr><td style="padding:4px 0 20px;"><p style="margin:0 0 8px;font-size:26px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
+  // 有話聊：黃底標題＋黑框白底
+  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:10px 16px;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><p style="margin:0;font-size:18px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.black};">有話聊：真人跟你講講話</p></td></tr><tr><td style="padding:16px 16px 6px;background:#ffffff;border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容
-  `<tr><td style="padding:0 4px 12px;"><p style="margin:0;font-size:14px;font-weight:700;letter-spacing:1px;color:${C.muted};">本期 ${posts.length} 招</p></td></tr>`,
+  `<tr><td style="padding:0 2px 10px;"><p style="margin:0;font-size:14px;font-weight:700;letter-spacing:1px;color:${C.muted};">本期 ${posts.length} 招</p></td></tr>`,
   ...posts.map(card),
   // 轉寄＋選品
-  `<tr><td style="padding:8px 4px 24px;text-align:center;"><p style="margin:0 0 16px;font-size:15px;color:${C.text};">覺得有用，轉寄給同事吧。</p><p style="margin:0;font-size:15px;font-weight:700;color:${C.ink};">大有牧森選品</p><p style="margin:4px 0 0;font-size:14px;color:${C.muted};">有話聊，把腦袋與生活的好康都給你</p></td></tr>`,
-  // 頁尾 4 行
-  `<tr><td style="padding:20px 4px 8px;border-top:1px solid ${C.line};font-size:13px;line-height:1.9;color:${C.muted};text-align:center;"><strong style="color:${C.ink};">${cfg.name}</strong>｜${cfg.tagline}<br>${link(`${cfg.baseUrl}/archive.html`, '過往文章')} · ${link(`https://buttondown.com/${cfg.buttondownUser}/archive`, '電子報存檔')} · ${link(`${cfg.baseUrl}/feed.xml`, 'RSS')}<br>找到大有：${link('https://www.youtube.com/@austinchou888', 'YouTube&nbsp;@austinchou888')} · ${link('https://www.instagram.com/austinchou_eyes', 'IG&nbsp;@austinchou_eyes')} · ${link('mailto:dayomoosun.studio@gmail.com', '合作信箱')}<br>© 2026 大有牧森</td></tr>`,
+  `<tr><td style="padding:10px 0 22px;text-align:center;"><p style="margin:0 0 14px;font-size:15px;color:${C.text};">覺得有用，轉寄給同事吧。</p><p style="margin:0;font-size:15px;font-weight:700;color:${C.ink};">大有牧森選品</p><p style="margin:4px 0 0;font-size:14px;color:${C.muted};">有話聊，把腦袋與生活的好康都給你</p></td></tr>`,
+  // 頁尾：期數與日期改到這裡的小字
+  `<tr><td style="padding:18px 0 8px;border-top:1px solid ${C.line};font-size:13px;line-height:1.9;color:${C.muted};text-align:center;"><strong style="color:${C.ink};">${cfg.name}</strong>｜${cfg.tagline}<br>${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${y}/${m}/${d}（${week}）`)}<br>${link(`${cfg.baseUrl}/archive.html`, '過往文章')} · ${link(`https://buttondown.com/${cfg.buttondownUser}/archive`, '電子報存檔')} · ${link(`${cfg.baseUrl}/feed.xml`, 'RSS')}<br>找到大有：${link('https://www.youtube.com/@austinchou888', 'YouTube&nbsp;@austinchou888')} · ${link('https://www.instagram.com/austinchou_eyes', 'IG&nbsp;@austinchou_eyes')} · ${link('mailto:dayomoosun.studio@gmail.com', '合作信箱')}<br>© 2026 大有牧森</td></tr>`,
   `</table></td></tr></table>`,
 ].join('\n');
 
 // 台灣 12:00 = UTC 04:00
-const publish = new Date(`${twToday}T04:00:00Z`);
+// SEND_NOW=1：大有要求重寄時用，3 分鐘後寄出（寄前會確認收件人只有 1 位）
+const sendNow = process.env.SEND_NOW === 'true' || process.env.SEND_NOW === '1';
+const publish = sendNow ? new Date(Date.now() + 3 * 60e3) : new Date(`${twToday}T04:00:00Z`);
 const record = { date: twToday, issue: issueNo, subject, posts: posts.map((p) => p.slug), publish_date: publish.toISOString(), status: dry ? 'dry-run' : 'pending' };
 fs.mkdirSync(path.join(root, 'newsletter'), { recursive: true });
 fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.md`), `# ${subject}\n\n預計寄出：台灣時間 ${twToday} 12:00\n\n${body}\n`);
@@ -124,6 +126,15 @@ if (bad.length) {
   process.exit(1);
 }
 
+// 重寄前確認會收到信的訂閱者只有 1 位，不是就停（log 公開，只印類型數量與遮罩信箱）
+if (sendNow) {
+  const r = await fetch('https://api.buttondown.com/v1/subscribers?type=regular&type=premium&type=gifted&type=trialed&type=unpaid&type=past_due', { headers: { Authorization: `Token ${key}` } });
+  const j = r.ok ? await r.json() : null;
+  const list = j?.results || [];
+  console.log(`會收信的訂閱者：${j?.count ?? '無法讀取'} 位`, list.map((x) => `${x.type}:${String(x.email_address).replace(/^(.).*@/, '$1***@')}`).join(', '));
+  if (!j || j.count !== 1) { record.status = 'blocked'; record.reason = '重寄前訂閱者不是剛好 1 位，停止'; fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.json`), JSON.stringify(record, null, 2)); console.error(record.reason); process.exit(1); }
+}
+
 // 防重複：同一個寄出時間已經有排程中的信就不再排（手動觸發後，延遲的定時排程又跑時用）
 const existing = await fetch('https://api.buttondown.com/v1/emails?status=scheduled', { headers: { Authorization: `Token ${key}` } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 if (!existing) { console.error('無法確認是否已排程，為避免重複寄送先停止'); process.exit(1); }
@@ -133,7 +144,8 @@ if (dup) { console.log(`今天這期已排程（${dup.id}），不重複排`); p
 const res = await fetch('https://api.buttondown.com/v1/emails', {
   method: 'POST',
   headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json', 'X-Buttondown-Live-Dangerously': 'true' },
-  body: JSON.stringify({ subject, body, status: 'scheduled', publish_date: publish.toISOString() }),
+  // Classic 模板：不加 Modern 的大標題、日期、轉寄提示與外框，也不覆蓋我們的段距（免費方案沒有無框模板）
+  body: JSON.stringify({ subject, body, status: 'scheduled', publish_date: publish.toISOString(), template: 'classic' }),
 });
 const text = await res.text();
 if (!res.ok) { console.error(`Buttondown 回應 ${res.status}：${text.slice(0, 500)}`); process.exit(1); }

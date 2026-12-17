@@ -8,6 +8,10 @@ on:
         description: '不是寄送日也強制排程'
         type: boolean
         default: false
+      send_now:
+        description: '馬上寄（3 分鐘後；只在訂閱者剛好 1 位時寄）'
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: write
@@ -24,6 +28,7 @@ jobs:
       - run: node scripts/newsletter.mjs ${{ inputs.force && '--force' || '' }}
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          SEND_NOW: ${{ inputs.send_now }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: 存回排程紀錄
         if: always()
