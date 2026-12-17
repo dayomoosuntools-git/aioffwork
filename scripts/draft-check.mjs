@@ -26,7 +26,13 @@ try {
   console.log('內容完全相同：', got.body === body);
   console.log('套用模板：', got.template ?? '(預設)');
   fs.mkdirSync('out', { recursive: true });
-  const render = async (eid, name) => { const r = await api(`/emails/${eid}/renders?target=email`); const t = await r.text(); console.log(`render ${name}：HTTP ${r.status}`); if (r.ok) { const j = JSON.parse(t); fs.writeFileSync(`out/${name}.html`, j.html ?? j.rendered_html ?? j.body ?? t); fs.writeFileSync(`out/${name}.json`, t); } };
+  const render = async (eid, name) => { const r = await api(`/emails/${eid}/renders?target=email`); const t = await r.text(); console.log(`render ${name}：HTTP ${r.status}`); if (r.ok) { const j = JSON.parse(t); const h = String(j.html ?? j.rendered_html ?? j.body ?? t); fs.writeFileSync(`out/${name}.html`, h);
+      // 只印外框結構（網址與信箱遮掉），不印內文；repo 公開，log 也公開
+      const red = (x) => x.replace(/https?:\/\/[^"'\s)]+/g, 'URL').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, 'EMAIL');
+      const at = h.indexOf('有話聊'); const endAt = h.lastIndexOf('不會使用你個人資訊');
+      console.log(`== ${name} keys=${Object.keys(j).join(',')} len=${h.length}`);
+      console.log(`== ${name} 外框前段 ==\n` + red(at > 0 ? h.slice(0, at) : h.slice(0, 6000)).replace(/>[^<]{40,}</g, '>…<'));
+      if (endAt > 0) console.log(`== ${name} 外框後段 ==\n` + red(h.slice(endAt, endAt + 4000)).replace(/>[^<]{40,}</g, '>…<')); fs.writeFileSync(`out/${name}.json`, t); } };
   await render(id, `draft-${process.env.TEMPLATE || 'default'}`);
   if (process.env.SENT_ID) await render(process.env.SENT_ID, 'sent');
   for (const k of Object.keys(got)) if (typeof got[k] === 'string' && /<table/.test(got[k]) && k !== 'body') console.log(`其他含 HTML 的欄位 ${k}：`, JSON.stringify(stats(got[k])));
