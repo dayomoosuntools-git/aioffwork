@@ -12,7 +12,7 @@ const stats = (s) => ({ length: String(s || '').length, style屬性: count(s, /s
 
 let id;
 try {
-  const res = await api('/emails', { method: 'POST', body: JSON.stringify({ subject: `[版面測試草稿，不寄出] ${subject}`, body, status: 'draft' }) });
+  const res = await api('/emails', { method: 'POST', body: JSON.stringify({ subject: `[版面測試草稿，不寄出] ${subject}`, body, status: 'draft', ...(process.env.TEMPLATE ? { template: process.env.TEMPLATE } : {}) }) });
   const text = await res.text();
   if (!res.ok) { console.error(`建立草稿失敗 ${res.status}`); process.exit(1); }
   const created = JSON.parse(text);
@@ -24,6 +24,11 @@ try {
   console.log('送出的內容：', JSON.stringify(stats(body)));
   console.log('存下的內容：', JSON.stringify(stats(got.body)));
   console.log('內容完全相同：', got.body === body);
+  console.log('套用模板：', got.template ?? '(預設)');
+  fs.mkdirSync('out', { recursive: true });
+  const render = async (eid, name) => { const r = await api(`/emails/${eid}/renders?target=email`); const t = await r.text(); console.log(`render ${name}：HTTP ${r.status}`); if (r.ok) { const j = JSON.parse(t); fs.writeFileSync(`out/${name}.html`, j.html ?? j.rendered_html ?? j.body ?? t); fs.writeFileSync(`out/${name}.json`, t); } };
+  await render(id, `draft-${process.env.TEMPLATE || 'default'}`);
+  if (process.env.SENT_ID) await render(process.env.SENT_ID, 'sent');
   for (const k of Object.keys(got)) if (typeof got[k] === 'string' && /<table/.test(got[k]) && k !== 'body') console.log(`其他含 HTML 的欄位 ${k}：`, JSON.stringify(stats(got[k])));
 } finally {
   if (id) {

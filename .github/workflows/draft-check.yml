@@ -5,6 +5,12 @@ on:
       date:
         description: '要驗證哪一天的電子報'
         default: '2026-12-17'
+      template:
+        description: '模板（naked/modern/classic，空白=預設）'
+        default: 'naked'
+      sent_id:
+        description: '已寄出信的 id（取它實際寄出的 HTML）'
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -17,3 +23,8 @@ jobs:
       - run: node scripts/newsletter.mjs --dry-run --force --date=${{ inputs.date }} > /dev/null && node scripts/draft-check.mjs ${{ inputs.date }}
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          TEMPLATE: ${{ inputs.template }}
+          SENT_ID: ${{ inputs.sent_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: renders, path: out/, if-no-files-found: ignore }
