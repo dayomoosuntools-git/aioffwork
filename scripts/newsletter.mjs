@@ -61,7 +61,7 @@ const card = (p, i) => `<tr><td style="padding:0 0 14px;"><table role="presentat
 <p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:${C.muted};">${pill(p.category)}&nbsp;&nbsp;${[`第&nbsp;${i + 1}&nbsp;招`, p.taiwan === 'yes' ? '台灣可用' : '', p.minutes ? `約&nbsp;${p.minutes}&nbsp;分鐘` : ''].filter(Boolean).map(nb).join('・')}</p>
 <p style="margin:0 0 8px;font-size:19px;line-height:1.45;font-weight:700;text-wrap:balance;color:${C.ink};">${esc(p.title)}</p>
 <p style="margin:0 0 14px;font-size:15px;line-height:1.75;text-wrap:pretty;color:${C.text};">${esc(p.summary)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:8px;background:${C.ink};"><a href="${cfg.baseUrl}/posts/${p.slug}.html" style="display:inline-block;padding:10px 18px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">看做法與指令</a></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:8px;background:${C.ink};"><a href="${cfg.baseUrl}/posts/${p.slug}.html" style="display:inline-block;padding:10px 18px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;"><span style="color:#ffffff;">看做法與指令</span></a></td></tr></table>
 </td></tr></table></td></tr>`;
 const link = (href, text) => `<a href="${href}" style="color:${C.muted};text-decoration:underline;">${text}</a>`;
 
