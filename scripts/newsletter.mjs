@@ -75,8 +75,8 @@ const body = [
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">`,
   // 沒有大有的信時才放大招呼；有信就直接從有話聊開始（大有 12/17 要求）
   letter ? '' : `<tr><td style="padding:4px 0 20px;"><p style="margin:0 0 8px;font-size:26px;line-height:1.35;font-weight:800;color:${C.ink};">嗨，午安！</p><p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這期整理了 ${posts.length} 個上班族今天就能用的 AI 招式，都查過官方說明，台灣也能用。挑一個，午休就試。</p></td></tr>`,
-  // 有話聊：黃底標題＋黑框白底
-  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td style="padding:16px 16px 6px;background:${C.card};border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
+  // 有話聊：黃底標題＋黑框；內文底墊灰白圖（大有 12/17 要試，Gmail 深色模式不反轉背景圖）
+  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td background="${IMG}/letter-bg.png?v=${V}" style="padding:16px 16px 6px;background-color:${C.card};background-image:url('${IMG}/letter-bg.png?v=${V}');background-repeat:repeat;border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容
   `<tr><td style="padding:0 2px 10px;"><p style="margin:0;font-size:14px;font-weight:700;letter-spacing:1px;color:${C.muted};">本期 ${posts.length} 招</p></td></tr>`,
   ...posts.map(card),
