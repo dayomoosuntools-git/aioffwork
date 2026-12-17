@@ -14,7 +14,7 @@ let id;
 try {
   const res = await api('/emails', { method: 'POST', body: JSON.stringify({ subject: `[版面測試草稿，不寄出] ${subject}`, body, status: 'draft', ...(process.env.TEMPLATE ? { template: process.env.TEMPLATE } : {}) }) });
   const text = await res.text();
-  if (!res.ok) { console.error(`建立草稿失敗 ${res.status}`); process.exit(1); }
+  if (!res.ok) { console.error(`建立草稿失敗 ${res.status}：${text.slice(0, 400)}`); process.exit(1); }
   const created = JSON.parse(text);
   id = created.id;
   console.log('建立後狀態：', created.status);
