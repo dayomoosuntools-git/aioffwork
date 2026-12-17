@@ -124,6 +124,12 @@ if (bad.length) {
   process.exit(1);
 }
 
+// 防重複：同一個寄出時間已經有排程中的信就不再排（手動觸發後，延遲的定時排程又跑時用）
+const existing = await fetch('https://api.buttondown.com/v1/emails?status=scheduled', { headers: { Authorization: `Token ${key}` } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+if (!existing) { console.error('無法確認是否已排程，為避免重複寄送先停止'); process.exit(1); }
+const dup = (existing.results || []).find((e) => e.subject === subject || (e.publish_date && Date.parse(e.publish_date) === publish.getTime()));
+if (dup) { console.log(`今天這期已排程（${dup.id}），不重複排`); process.exit(0); }
+
 const res = await fetch('https://api.buttondown.com/v1/emails', {
   method: 'POST',
   headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json', 'X-Buttondown-Live-Dangerously': 'true' },

@@ -11,6 +11,9 @@ on:
 permissions:
   contents: write
   actions: write
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
 jobs:
   schedule:
     runs-on: ubuntu-latest
