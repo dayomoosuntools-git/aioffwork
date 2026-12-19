@@ -3,7 +3,7 @@ title: 一小時的會議錄影丟給 ChatGPT，它真的看得懂了
 date: 2026-12-17
 order: 0
 featured: yes
-headline: ChatGPT 終於看得懂影片了，這期還教你截圖秒變表格、一句話做海報
+headline: ChatGPT 終於看得懂影片，截圖也能秒變 Excel 表格
 hook: ChatGPT 能看懂一小時的影片了，還有人拿它讀唇語
 topic: ChatGPT 看懂影片
 category: work
