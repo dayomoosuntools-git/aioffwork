@@ -1,4 +1,4 @@
-// 每 3 天一封電子報：彙整最近 3 天文章，排程在台灣時間 12:00 寄出（10:00 會先發預覽通知）
+// 大有週報：每週日一封（大有 12/19 改週報），彙整最近 7 天文章，排程在台灣時間 12:00 寄出（10:00 會先發預覽通知）
 // 用法：node scripts/newsletter.mjs [--dry-run] [--force]
 // 需要環境變數 BUTTONDOWN_API_KEY（由使用者存在 GitHub Secrets，程式不會印出）
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ const args = new Set(process.argv.slice(2));
 const dry = args.has('--dry-run');
 const force = args.has('--force');
 
-const FIRST_ISSUE = '2026-12-17'; // 第一封
+const FIRST_ISSUE = '2026-12-20'; // 週報第 1 期（12/17 那封是改週報前的試刊）
 // --date=YYYY-MM-DD 只在試跑時用，模擬某一天產生的內容
 const dateArg = [...args].find((a) => a.startsWith('--date='));
 // ISSUE_DATE：大有要求重寄某一期時用，只在馬上寄時有效
@@ -24,8 +24,8 @@ if (!force && (dayDiff < 0 || dayDiff % cfg.newsletterEveryDays !== 0)) {
   process.exit(0);
 }
 
-// 收最近 3 天的文章，但第一封只收 12/17 起的（大有 12/15 決定）
-const from = [new Date(Date.parse(twToday) - (cfg.newsletterEveryDays - 1) * 86400e3).toISOString().slice(0, 10), FIRST_ISSUE].sort().pop();
+// 收最近 7 天的文章；週報第 1 期另含 12/17 的 Astra 主題（大有 12/19）
+const from = [new Date(Date.parse(twToday) - (cfg.newsletterEveryDays - 1) * 86400e3).toISOString().slice(0, 10), '2026-12-17'].sort().pop(); // 12/15 上線那批不進電子報
 const posts = fs.readdirSync(path.join(root, 'posts')).filter((f) => f.endsWith('.md')).map((f) => {
   const { meta } = parsePost(fs.readFileSync(path.join(root, 'posts', f), 'utf8'));
   return { ...meta, slug: f.replace(/\.md$/, '') };
@@ -35,7 +35,7 @@ const posts = fs.readdirSync(path.join(root, 'posts')).filter((f) => f.endsWith(
   .slice(0, 5); // 每期最多 5 則，最好 3–4 則（大有 12/19）；不放進電子報的文章標 newsletter: no
 
 if (posts.length === 0) {
-  console.log('這 3 天沒有新文章，不寄。');
+  console.log('這週沒有新文章，不寄。');
   process.exit(0);
 }
 
@@ -66,7 +66,7 @@ const letterHtml = letter
   : `<p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這一期大有沒有留話。你最近用 AI 有什麼新發現，或卡在哪裡？回覆這封信告訴我們，下一期的有話聊可能就聊你的問題。</p>`;
 // 顏色元素用圖片：Gmail 深色模式不會反轉圖片顏色（大有 12/17 決定）
 const IMG = `${cfg.baseUrl}/nl`;
-const V = 3; // 圖片改了就加 1，避免信箱快取舊圖
+const V = 4; // 圖片改了就加 1，避免信箱快取舊圖
 const pill = (cat) => `<img src="${IMG}/tag-${cat === 'life' ? 'life' : 'work'}.png?v=${V}" width="44" height="24" alt="${label[cat] || ''}" style="display:inline-block;width:44px;height:24px;border:0;vertical-align:middle;">`;
 const nb = (t) => `<span style="white-space:nowrap;">${t}</span>`;
 const card = (p, i) => `<tr><td style="padding:0 0 14px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:1px solid ${C.line};border-radius:12px;border-collapse:separate;"><tr><td style="padding:16px;">
@@ -82,7 +82,7 @@ const body = [
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};"><tr><td align="center" style="padding:0;background:${C.page};font-family:${FONT};">`,
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">`,
   // 標題區：第幾期＋本期幾大主題，下面再接有話聊（大有 12/19）
-  `<tr><td style="padding:6px 2px 22px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${m}/${d}（${week}）`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${top.headline ? esc(top.headline).split(/(?<=，)/).map(nb).join('') : topics.map((t) => nb(esc(t))).join('、')}</p></td></tr>`,
+  `<tr><td style="padding:6px 2px 22px;"><img src="${IMG}/badge-weekly.png?v=${V}" width="100" height="30" alt="大有週報" style="display:block;width:100px;height:30px;border:0;margin:0 0 12px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${m}/${d}（${week}）`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${top.headline ? esc(top.headline).split(/(?<=，)/).map(nb).join('') : topics.map((t) => nb(esc(t))).join('、')}</p></td></tr>`,
   // 有話聊：黃底標題＋黑框；內文不墊圖：墊圖時 Gmail 深色模式字變淺、底不變，看不到（大有 12/19）
   `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td style="padding:16px 16px 6px;background:${C.card};border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容

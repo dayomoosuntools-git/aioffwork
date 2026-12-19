@@ -1,9 +1,9 @@
 {
   "name": "AI Off Work",
   "tagline": "AI 上你的班",
-  "description": "每天早上 7 點，兩則上班族用得到的 AI 新知與工具：一個情境、一段可複製的指令、3 分鐘學會。只收台灣用得到的。",
+  "description": "每週日中午，3 到 5 個上班族用得到的 AI 新工具與新功能：一個情境、一段可複製的指令，3 分鐘學會。",
   "baseUrl": "https://dayomoosuntools-git.github.io/aioffwork",
   "buttondownUser": "aioffwork",
-  "newsletterEveryDays": 3,
+  "newsletterEveryDays": 7,
   "basePath": "/aioffwork"
 }
