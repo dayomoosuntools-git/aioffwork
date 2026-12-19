@@ -1,4 +1,4 @@
-// 大有週報：每週日一封（大有 12/19 改週報），彙整最近 7 天文章，排程在台灣時間 12:00 寄出（10:00 會先發預覽通知）
+// 大有週報：每週一封（大有 12/19 改週報，寄送星期待定），彙整最近 7 天文章，排程在台灣時間 12:00 寄出（10:00 會先發預覽通知）
 // 用法：node scripts/newsletter.mjs [--dry-run] [--force]
 // 需要環境變數 BUTTONDOWN_API_KEY（由使用者存在 GitHub Secrets，程式不會印出）
 import fs from 'node:fs';
@@ -19,6 +19,8 @@ const reissue = (process.env.SEND_NOW === 'true' || process.env.SEND_NOW === '1'
 const now = dry && dateArg ? new Date(`${dateArg.slice(7)}T03:00:00Z`) : reissue ? new Date(`${reissue}T03:00:00Z`) : new Date();
 const twToday = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 const dayDiff = Math.round((Date.parse(twToday) - Date.parse(FIRST_ISSUE)) / 86400e3);
+// 大有 12/19：寄送星期還沒定，先暫停自動寄（定了再把 site.config 的 newsletterPaused 改 false）
+if (cfg.newsletterPaused && !force) { console.log('電子報暫停中，不排程。'); process.exit(0); }
 if (!force && (dayDiff < 0 || dayDiff % cfg.newsletterEveryDays !== 0)) {
   console.log(`${twToday} 不是寄送日，略過。`);
   process.exit(0);
@@ -82,7 +84,7 @@ const body = [
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};"><tr><td align="center" style="padding:0;background:${C.page};font-family:${FONT};">`,
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">`,
   // 標題區：第幾期＋本期幾大主題，下面再接有話聊（大有 12/19）
-  `<tr><td style="padding:6px 2px 22px;"><img src="${IMG}/badge-weekly.png?v=${V}" width="100" height="30" alt="大有週報" style="display:block;width:100px;height:30px;border:0;margin:0 0 12px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${m}/${d}（${week}）`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${top.headline ? esc(top.headline).split(/(?<=，)/).map(nb).join('') : topics.map((t) => nb(esc(t))).join('、')}</p></td></tr>`,
+  `<tr><td style="padding:6px 2px 22px;"><img src="${IMG}/badge-weekly.png?v=${V}" width="100" height="30" alt="大有週報" style="display:block;width:100px;height:30px;border:0;margin:0 0 12px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${top.headline ? esc(top.headline).split(/(?<=，)/).map(nb).join('') : topics.map((t) => nb(esc(t))).join('、')}</p></td></tr>`,
   // 有話聊：黃底標題＋黑框；內文不墊圖：墊圖時 Gmail 深色模式字變淺、底不變，看不到（大有 12/19）
   `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td style="padding:16px 16px 6px;background:${C.card};border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容
@@ -91,7 +93,7 @@ const body = [
   // 轉寄＋選品
   `<tr><td style="padding:10px 0 22px;text-align:center;"><p style="margin:0 0 14px;font-size:15px;color:${C.text};">覺得有用，轉寄給同事吧。</p><p style="margin:0;font-size:15px;font-weight:700;color:${C.ink};">大有牧森選品</p><p style="margin:4px 0 0;font-size:14px;color:${C.muted};">有話聊，把腦袋與生活的好康都給你</p></td></tr>`,
   // 頁尾：期數與日期改到這裡的小字
-  `<tr><td style="padding:18px 0 8px;border-top:1px solid ${C.line};font-size:13px;line-height:1.9;color:${C.muted};text-align:center;"><strong style="color:${C.ink};">${cfg.name}</strong>｜${cfg.tagline}<br>${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${y}/${m}/${d}（${week}）`)}<br>${link(`${cfg.baseUrl}/archive.html`, '過往文章')} · ${link(`https://buttondown.com/${cfg.buttondownUser}/archive`, '電子報存檔')} · ${link(`${cfg.baseUrl}/feed.xml`, 'RSS')}</td></tr>`,
+  `<tr><td style="padding:18px 0 8px;border-top:1px solid ${C.line};font-size:13px;line-height:1.9;color:${C.muted};text-align:center;"><strong style="color:${C.ink};">${cfg.name}</strong>｜${cfg.tagline}<br>${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${y}/${m}/${d}`)}<br>${link(`${cfg.baseUrl}/archive.html`, '過往文章')} · ${link(`https://buttondown.com/${cfg.buttondownUser}/archive`, '電子報存檔')} · ${link(`${cfg.baseUrl}/feed.xml`, 'RSS')}</td></tr>`,
   // 找到大有：平台圖示＋完整網址（大有 12/17）
   `<tr><td align="center" style="padding:4px 0 6px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${[
     ['icon-youtube', 'YouTube', 'https://www.youtube.com/@austinchou888', 'https://www.youtube.com/@austinchou888'],

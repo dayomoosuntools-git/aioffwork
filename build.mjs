@@ -39,7 +39,7 @@ function loadPosts() {
     .sort((a, b) => (b.date + (b.order || '0')).localeCompare(a.date + (a.order || '0')));
 }
 
-// 只顯示台北時間今天（含）以前的文章：每週一批，週日（電子報日）上架
+// 只顯示台北時間今天（含）以前的文章：每週一批，電子報日上架
 const twNow = process.env.BUILD_DATE || new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 const allPosts = loadPosts();
 const posts = allPosts.filter((p) => p.date <= twNow);
@@ -78,7 +78,7 @@ ${body}
 
 function masthead(compact = false) {
   return `<header class="masthead${compact ? ' compact' : ''}">
-  <div class="topline"><span>${twDate(today)}</span><span>每週日更新 · 本期 ${todayCount} 則</span></div>
+  <div class="topline"><span>${twDate(today)}</span><span>每週更新 · 本期 ${todayCount} 則</span></div>
   <a class="brand" href="${B}/"><span class="name">${esc(cfg.name)}</span><span class="sub">${esc(cfg.tagline)}</span></a>
   <nav class="sections"><a href="${B}/#work">工作</a><a href="${B}/#life">生活</a><a href="${B}/archive.html">過往文章</a><a href="${B}/#subscribe" class="cta">免費訂閱</a></nav>
 </header>`;
@@ -87,7 +87,7 @@ function masthead(compact = false) {
 function subscribeBox() {
   return `<section class="subscribe" id="subscribe">
   <h2>每週跟上好用的 AI 趨勢</h2>
-  <p>不用每天上網追。大有週報每週日整理最值得試的 AI 新工具與新功能，3 分鐘讀完。</p>
+  <p>不用每天上網追。大有週報每週整理最值得試的 AI 新工具與新功能，3 分鐘讀完。</p>
   <form action="https://buttondown.com/api/emails/embed-subscribe/${cfg.buttondownUser}" method="post" class="form">
     <label for="bd-email" class="sr">你的 Email</label>
     <input type="email" name="email" id="bd-email" placeholder="輸入你的 Email" required>
@@ -200,7 +200,7 @@ fs.writeFileSync(path.join(dist, 'subscribed.html'), layout({ title: `差一步�
   '確認信目前是英文的，主旨是「Confirm your subscription」，寄件人是「大有牧森工具應用」。找不到的話，看一下垃圾郵件或「促銷內容」分頁。',
 ]) }));
 fs.writeFileSync(path.join(dist, 'welcome.html'), layout({ title: `訂閱完成｜${cfg.name}`, desc: cfg.description, canonical: '/welcome.html', body: notice('訂閱完成，歡迎加入', [
-  '之後每週日中午，你會收到一封大有週報，整理這週最值得試的 AI 新工具與新功能，3 分鐘讀完。',
+  '之後每週，你會收到一封大有週報，整理這週最值得試的 AI 新工具與新功能，3 分鐘讀完。',
   'BRAND',
 ]) }));
 
