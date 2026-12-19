@@ -43,6 +43,7 @@ const top = posts.find((p) => p.featured === 'yes') || posts.find((p) => p.categ
 const subject = top.hook || top.title;
 // 信件最上方標題：本期前 3 個主題＋第幾期（大有 12/19）
 const topics = posts.slice(0, 3).map((p) => p.topic || p.title);
+// 標題要像一句話，寫在主打文章的 headline（大有 12/19）；沒寫才退回主題清單
 const label = { work: '工作', life: '生活' };
 
 // 「有話聊」：每期都有。letters/YYYY-MM-DD.md 有大有的話就放；沒有就放固定的邀請讀者回信短句，不替他編話
@@ -77,7 +78,7 @@ const body = [
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};"><tr><td align="center" style="padding:0;background:${C.page};font-family:${FONT};">`,
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">`,
   // 標題區：第幾期＋本期幾大主題，下面再接有話聊（大有 12/19）
-  `<tr><td style="padding:6px 2px 22px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${m}/${d}（${week}）`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${topics.map((t) => nb(esc(t))).join('、')}</p>${posts.length > topics.length ? `<p style="margin:0;font-size:15px;line-height:1.7;text-wrap:pretty;color:${C.text};">還有 ${posts.length - topics.length} 招，全部查過官方說明、台灣能用。</p>` : ''}</td></tr>`,
+  `<tr><td style="padding:6px 2px 22px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${m}/${d}（${week}）`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${top.headline ? esc(top.headline) : topics.map((t) => nb(esc(t))).join('、')}</p>${posts.length > topics.length ? `<p style="margin:0;font-size:15px;line-height:1.7;text-wrap:pretty;color:${C.text};">還有 ${posts.length - topics.length} 招，全部查過官方說明、台灣能用。</p>` : ''}</td></tr>`,
   // 有話聊：黃底標題＋黑框；內文底墊灰白圖（大有 12/17 要試，Gmail 深色模式不反轉背景圖）
   `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td background="${IMG}/letter-bg.png?v=${V}" style="padding:16px 16px 6px;background-color:${C.card};background-image:url('${IMG}/letter-bg.png?v=${V}');background-repeat:repeat;border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容

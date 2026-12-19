@@ -3,6 +3,7 @@ title: 一句話把年度資料變成互動網站：Gemini Notebook
 date: 2026-12-20
 order: 5
 featured: yes
+headline: 整年資料一句話變網站，週報、賀卡和追蹤表也交給 AI
 hook: 整年的資料丟進去，Gemini 直接幫你做成一個網站
 topic: 年度資料變互動網站
 category: work
