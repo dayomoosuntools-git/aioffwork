@@ -8,7 +8,7 @@ taiwan: yes
 tool: Canva Cora（免費版、Pro 版，分批開放中）
 minutes: 3
 cost: 免費版和 Pro 版都在開放名單內，能選的 AI 模式依方案不同；官方沒公布用量上限
-summary: Canva 最近開始推出新 AI 助理 Cora，用聊天交代需求，它就做出每個元素都能改的設計。官方寫明支援繁體中文，免費版也能用。
+summary: Canva 最近開始推出新 AI 助理 Cora，用聊天交代需求，它就做出每個元素都能改的設計。支援繁體中文，免費版也能用。
 scene: 主管交代你今天下班前生出年終聚餐的公告海報，順便要一張能貼到公司 IG 的方形圖，你手上只有活動時間和地點。
 source_name: Canva 說明中心：使用 Cora
 source_url: https://www.canva.com/help/using-cora/

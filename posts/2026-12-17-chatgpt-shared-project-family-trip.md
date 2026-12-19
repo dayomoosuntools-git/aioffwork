@@ -3,6 +3,7 @@ title: 過年行程全家一起排：ChatGPT 共用專案
 date: 2026-12-17
 order: 1
 topic: 全家一起排過年行程
+newsletter: no
 category: life
 taiwan: yes
 tool: ChatGPT 專案共用（免費版起）

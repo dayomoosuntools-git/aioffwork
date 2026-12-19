@@ -3,7 +3,7 @@ title: 一小時的會議錄影丟給 ChatGPT，它真的看得懂了
 date: 2026-12-17
 order: 0
 featured: yes
-headline: ChatGPT 終於看得懂影片，截圖也能秒變 Excel 表格
+headline: ChatGPT 終於看得懂影片，海報和簡報也能一句話搞定
 hook: ChatGPT 能看懂一小時的影片了，還有人拿它讀唇語
 topic: ChatGPT 看懂影片
 category: work
@@ -11,7 +11,7 @@ taiwan: yes
 tool: ChatGPT GPT-6.3 Astra 影片理解（Plus 以上方案）
 minutes: 5
 cost: ChatGPT Plus、Pro、Business、Enterprise 可用，免費版不能用
-summary: OpenAI 新模型 GPT-6.3 Astra 能直接看影片、聽聲音，長影片會自己挑重要的幾秒放慢重看，連靜止畫面看不出的細微動作都抓得到。網路瘋傳它會讀唇語，實測結果在下面。
+summary: OpenAI 新模型 GPT-6.3 Astra 能直接看影片、聽聲音，長影片會自己挑重要的幾秒放慢重看，連靜止畫面看不出的細微動作都抓得到。網路瘋傳它連唇語都讀得懂，實測結果點進去看。
 scene: 主管丟來一支 50 分鐘的產品發表會錄影，要你整理重點、標出每段的時間點，下午開會要用。
 source_name: OpenAI：Introducing GPT-6.3 Astra
 source_url: https://openai.com/index/introducing-gpt-6-3-astra/

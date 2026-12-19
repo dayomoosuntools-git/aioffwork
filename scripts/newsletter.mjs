@@ -29,9 +29,10 @@ const from = [new Date(Date.parse(twToday) - (cfg.newsletterEveryDays - 1) * 864
 const posts = fs.readdirSync(path.join(root, 'posts')).filter((f) => f.endsWith('.md')).map((f) => {
   const { meta } = parsePost(fs.readFileSync(path.join(root, 'posts', f), 'utf8'));
   return { ...meta, slug: f.replace(/\.md$/, '') };
-}).filter((p) => p.draft !== 'true' && p.date >= from && p.date <= twToday)
+}).filter((p) => p.draft !== 'true' && p.newsletter !== 'no' && p.date >= from && p.date <= twToday)
   .sort((a, b) => (a.date + (a.order || '0')).localeCompare(b.date + (b.order || '0')))
-  .sort((a, b) => (b.featured === 'yes') - (a.featured === 'yes')); // 本期主打排第一
+  .sort((a, b) => (b.featured === 'yes') - (a.featured === 'yes')) // 本期主打排第一
+  .slice(0, 5); // 每期最多 5 則，最好 3–4 則（大有 12/19）；不放進電子報的文章標 newsletter: no
 
 if (posts.length === 0) {
   console.log('這 3 天沒有新文章，不寄。');
@@ -52,6 +53,7 @@ const label = { work: '工作', life: '生活' };
 let letter = '';
 try { letter = fs.readFileSync(path.join(root, 'letters', `${twToday}.md`), 'utf8').trim(); } catch {}
 
+// 讀者看的只放對他有用的；官方查核、台灣可用是內部標準，不秀在信裡（大有 12/19）
 // 信件版型：表格＋行內樣式（信件 App 相容），最寬 600px，手機自動縮
 // 斷行：段落加 CSS Text Level 4 的 text-wrap:pretty、標題加 balance（iPhone 郵件等 WebKit 支援，不支援的信件 App 照常換行）
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -68,7 +70,7 @@ const V = 3; // 圖片改了就加 1，避免信箱快取舊圖
 const pill = (cat) => `<img src="${IMG}/tag-${cat === 'life' ? 'life' : 'work'}.png?v=${V}" width="44" height="24" alt="${label[cat] || ''}" style="display:inline-block;width:44px;height:24px;border:0;vertical-align:middle;">`;
 const nb = (t) => `<span style="white-space:nowrap;">${t}</span>`;
 const card = (p, i) => `<tr><td style="padding:0 0 14px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:1px solid ${C.line};border-radius:12px;border-collapse:separate;"><tr><td style="padding:16px;">
-<p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:${C.muted};">${pill(p.category)}&nbsp;&nbsp;${[`第&nbsp;${i + 1}&nbsp;招`, p.taiwan === 'yes' ? '台灣可用' : '', p.minutes ? `約&nbsp;${p.minutes}&nbsp;分鐘` : ''].filter(Boolean).map(nb).join('・')}</p>
+<p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:${C.muted};">${pill(p.category)}${p.featured === 'yes' ? `&nbsp;&nbsp;${nb('本期主題')}` : ''}</p>
 <p style="margin:0 0 8px;font-size:19px;line-height:1.45;font-weight:700;text-wrap:balance;color:${C.ink};">${esc(p.title)}</p>
 <p style="margin:0 0 14px;font-size:15px;line-height:1.75;text-wrap:pretty;color:${C.text};">${esc(p.summary)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td><a href="${cfg.baseUrl}/posts/${p.slug}.html" style="display:inline-block;text-decoration:none;"><img src="${IMG}/button.png?v=${V}" width="126" height="42" alt="看做法與指令" style="display:block;width:126px;height:42px;border:0;"></a></td></tr></table>
@@ -80,7 +82,7 @@ const body = [
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};"><tr><td align="center" style="padding:0;background:${C.page};font-family:${FONT};">`,
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">`,
   // 標題區：第幾期＋本期幾大主題，下面再接有話聊（大有 12/19）
-  `<tr><td style="padding:6px 2px 22px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${m}/${d}（${week}）`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${top.headline ? esc(top.headline).split(/(?<=，)/).map(nb).join('') : topics.map((t) => nb(esc(t))).join('、')}</p>${posts.length > topics.length ? `<p style="margin:0;font-size:15px;line-height:1.7;text-wrap:pretty;color:${C.text};">還有 ${posts.length - topics.length} 招，全部查過官方說明、台灣能用。</p>` : ''}</td></tr>`,
+  `<tr><td style="padding:6px 2px 22px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${m}/${d}（${week}）`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${top.headline ? esc(top.headline).split(/(?<=，)/).map(nb).join('') : topics.map((t) => nb(esc(t))).join('、')}</p></td></tr>`,
   // 有話聊：黃底標題＋黑框；內文不墊圖：墊圖時 Gmail 深色模式字變淺、底不變，看不到（大有 12/19）
   `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td style="padding:16px 16px 6px;background:${C.card};border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容

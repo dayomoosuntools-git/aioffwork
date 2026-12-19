@@ -3,6 +3,7 @@ title: 全家福變新年賀卡：用 Gemini 修圖改風格
 date: 2026-12-20
 order: 0
 topic: 全家福變新年賀卡
+newsletter: no
 category: life
 taiwan: yes
 tool: Gemini 圖片編輯（Nano Banana，Gemini 網頁版）

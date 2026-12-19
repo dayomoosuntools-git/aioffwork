@@ -3,6 +3,7 @@ title: 截圖裡的表格直接貼進 Excel，不用再手打
 date: 2026-12-17
 order: 2
 topic: 截圖秒變表格
+newsletter: no
 category: work
 taiwan: yes
 tool: Windows 剪取工具（Windows 內建）

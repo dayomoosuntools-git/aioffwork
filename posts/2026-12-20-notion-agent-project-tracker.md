@@ -3,6 +3,7 @@ title: 一句話生出專案追蹤表：Notion Agent 幫你建資料庫
 date: 2026-12-20
 order: 2
 topic: 一句話生出追蹤表
+newsletter: no
 category: work
 taiwan: yes
 tool: Notion Agent（Notion AI，網頁版與桌面版）
