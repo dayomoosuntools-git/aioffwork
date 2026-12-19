@@ -1,6 +1,6 @@
 ---
 title: 一句話把年度資料變成互動網站：Gemini Notebook
-date: 2026-12-20
+date: 2026-12-22
 order: 5
 topic: 年度資料變互動網站
 category: work

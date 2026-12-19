@@ -1,6 +1,6 @@
 ---
 title: 全家福變新年賀卡：用 Gemini 修圖改風格
-date: 2026-12-20
+date: 2026-12-22
 order: 0
 topic: 全家福變新年賀卡
 newsletter: no

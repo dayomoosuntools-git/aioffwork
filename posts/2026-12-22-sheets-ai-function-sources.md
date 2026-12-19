@@ -1,6 +1,6 @@
 ---
 title: 300 筆客戶回饋一次分類：Google 試算表 AI 函式
-date: 2026-12-20
+date: 2026-12-22
 order: 4
 category: work
 taiwan: yes

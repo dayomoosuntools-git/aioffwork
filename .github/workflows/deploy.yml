@@ -4,9 +4,9 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '5 0 * * *' # 台北 08:05；只會顯示日期已到的文章，所以寄送日當天上架新一批
+    - cron: '5 0 * * *' # 台北 08:05；只會顯示日期已到的文章，所以週二當天上架新一批
   workflow_run:
-    workflows: ['電子報排程（每週）', '每日訂閱人數']
+    workflows: ['電子報排程（每週二）', '每日訂閱人數']
     types: [completed]
 permissions:
   contents: read

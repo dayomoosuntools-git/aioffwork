@@ -1,7 +1,7 @@
-name: 電子報排程（每週）
+name: 電子報排程（每週二）
 on:
   schedule:
-    - cron: '30 1 * * *'   # 台灣 09:30：只有寄送日才會排程，12:00 寄出
+    - cron: '30 1 * * *'   # 台灣 09:30：只有週二才會排程，12:00 寄出
   workflow_dispatch:
     inputs:
       force:

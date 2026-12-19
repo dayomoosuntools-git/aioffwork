@@ -1,6 +1,6 @@
 ---
 title: 週報格式只教一次：Gemini「技能」打斜線就套用
-date: 2026-12-20
+date: 2026-12-22
 order: 3
 topic: 週報格式只教一次
 category: work
