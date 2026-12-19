@@ -64,7 +64,7 @@ const letterHtml = letter
   : `<p style="margin:0;font-size:16px;line-height:1.75;text-wrap:pretty;color:${C.text};">這一期大有沒有留話。你最近用 AI 有什麼新發現，或卡在哪裡？回覆這封信告訴我們，下一期的有話聊可能就聊你的問題。</p>`;
 // 顏色元素用圖片：Gmail 深色模式不會反轉圖片顏色（大有 12/17 決定）
 const IMG = `${cfg.baseUrl}/nl`;
-const V = 2; // 圖片改了就加 1，避免信箱快取舊圖
+const V = 3; // 圖片改了就加 1，避免信箱快取舊圖
 const pill = (cat) => `<img src="${IMG}/tag-${cat === 'life' ? 'life' : 'work'}.png?v=${V}" width="44" height="24" alt="${label[cat] || ''}" style="display:inline-block;width:44px;height:24px;border:0;vertical-align:middle;">`;
 const nb = (t) => `<span style="white-space:nowrap;">${t}</span>`;
 const card = (p, i) => `<tr><td style="padding:0 0 14px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:1px solid ${C.line};border-radius:12px;border-collapse:separate;"><tr><td style="padding:16px;">
@@ -81,8 +81,8 @@ const body = [
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">`,
   // 標題區：第幾期＋本期幾大主題，下面再接有話聊（大有 12/19）
   `<tr><td style="padding:6px 2px 22px;"><p style="margin:0 0 10px;font-size:13px;line-height:1.6;letter-spacing:1px;color:${C.muted};">${nb(cfg.name)}・${nb(`第&nbsp;${issueNo}&nbsp;期`)}・${nb(`${m}/${d}（${week}）`)}</p><p style="margin:0 0 10px;font-size:25px;line-height:1.4;font-weight:800;text-wrap:balance;color:${C.ink};">${top.headline ? esc(top.headline).split(/(?<=，)/).map(nb).join('') : topics.map((t) => nb(esc(t))).join('、')}</p>${posts.length > topics.length ? `<p style="margin:0;font-size:15px;line-height:1.7;text-wrap:pretty;color:${C.text};">還有 ${posts.length - topics.length} 招，全部查過官方說明、台灣能用。</p>` : ''}</td></tr>`,
-  // 有話聊：黃底標題＋黑框；內文底墊灰白圖（大有 12/17 要試，Gmail 深色模式不反轉背景圖）
-  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td background="${IMG}/letter-bg.png?v=${V}" style="padding:16px 16px 6px;background-color:${C.card};background-image:url('${IMG}/letter-bg.png?v=${V}');background-repeat:repeat;border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
+  // 有話聊：黃底標題＋黑框；內文不墊圖：墊圖時 Gmail 深色模式字變淺、底不變，看不到（大有 12/19）
+  `<tr><td style="padding:0 0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.card};border:2px solid ${C.black};border-radius:12px;border-collapse:separate;"><tr><td style="padding:0;background:${C.yellow};border-bottom:2px solid ${C.black};border-radius:10px 10px 0 0;"><img src="${IMG}/letter-title.png?v=${V}" width="420" alt="有話聊：真人跟你講講話" style="display:block;width:100%;max-width:420px;height:auto;border:0;"></td></tr><tr><td style="padding:16px 16px 6px;background:${C.card};border-radius:0 0 10px 10px;">${letterHtml}</td></tr></table></td></tr>`,
   // 本期內容
   `<tr><td style="padding:0 2px 10px;"><p style="margin:0;font-size:14px;font-weight:700;letter-spacing:1px;color:${C.muted};">本期 ${posts.length} 招</p></td></tr>`,
   ...posts.map(card),
