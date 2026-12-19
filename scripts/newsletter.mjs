@@ -14,7 +14,9 @@ const force = args.has('--force');
 const FIRST_ISSUE = '2026-12-17'; // 第一封
 // --date=YYYY-MM-DD 只在試跑時用，模擬某一天產生的內容
 const dateArg = [...args].find((a) => a.startsWith('--date='));
-const now = dry && dateArg ? new Date(`${dateArg.slice(7)}T03:00:00Z`) : new Date();
+// ISSUE_DATE：大有要求重寄某一期時用，只在馬上寄時有效
+const reissue = (process.env.SEND_NOW === 'true' || process.env.SEND_NOW === '1') && /^\d{4}-\d{2}-\d{2}$/.test(process.env.ISSUE_DATE || '') ? process.env.ISSUE_DATE : '';
+const now = dry && dateArg ? new Date(`${dateArg.slice(7)}T03:00:00Z`) : reissue ? new Date(`${reissue}T03:00:00Z`) : new Date();
 const twToday = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 const dayDiff = Math.round((Date.parse(twToday) - Date.parse(FIRST_ISSUE)) / 86400e3);
 if (!force && (dayDiff < 0 || dayDiff % cfg.newsletterEveryDays !== 0)) {

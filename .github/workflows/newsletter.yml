@@ -12,6 +12,10 @@ on:
         description: '馬上寄（3 分鐘後；只在訂閱者剛好 1 位時寄）'
         type: boolean
         default: false
+      issue_date:
+        description: '重寄哪一天那期（YYYY-MM-DD，只配合馬上寄）'
+        type: string
+        default: ''
 permissions:
   contents: write
   actions: write
@@ -29,6 +33,7 @@ jobs:
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           SEND_NOW: ${{ inputs.send_now }}
+          ISSUE_DATE: ${{ inputs.issue_date }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: 存回排程紀錄
         if: always()
