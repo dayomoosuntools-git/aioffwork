@@ -2,6 +2,7 @@
 title: 新年換桌布：用 Firefly 生自己的手機桌布
 date: 2026-12-17
 order: 0
+topic: Firefly 生手機桌布
 category: life
 taiwan: yes
 tool: Adobe Firefly（網頁版，免費版可用）

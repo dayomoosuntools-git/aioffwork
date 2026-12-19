@@ -2,6 +2,7 @@
 title: 一句話做出活動海報：Canva 新助理 Cora
 date: 2026-12-17
 order: 4
+topic: 一句話做活動海報
 category: work
 taiwan: yes
 tool: Canva Cora（免費版、Pro 版，分批開放中）

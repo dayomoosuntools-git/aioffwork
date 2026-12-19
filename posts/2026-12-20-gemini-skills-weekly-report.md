@@ -2,6 +2,7 @@
 title: 週報格式只教一次：Gemini「技能」打斜線就套用
 date: 2026-12-20
 order: 3
+topic: 週報格式只教一次
 category: work
 taiwan: yes
 tool: Gemini 技能 Skills（Gemini 網頁版與 App）

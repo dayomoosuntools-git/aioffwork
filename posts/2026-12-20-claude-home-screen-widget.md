@@ -2,6 +2,7 @@
 title: 跟 Claude 說一句，手機桌面多一個專屬小工具
 date: 2026-12-20
 order: 1
+topic: Claude 做手機小工具
 category: life
 taiwan: yes
 tool: Claude App 主畫面小工具（iPhone、iPad、Android，測試版）

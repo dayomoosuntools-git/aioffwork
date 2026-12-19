@@ -2,6 +2,7 @@
 title: 條列重點丟進去，Gamma 幫你排好年終報告簡報
 date: 2026-12-17
 order: 5
+topic: Gamma 排年終簡報
 category: work
 taiwan: yes
 tool: Gamma（網頁版，免費版可用）
