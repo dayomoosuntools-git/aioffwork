@@ -7,5 +7,6 @@ for (const e of (j?.results || []).slice(0, 8)) {
   const a = await get(`/emails/${e.id}/analytics`);
   console.log(e.id, e.status, e.publish_date, JSON.stringify(a.j));
 }
+for (const st of ['scheduled', 'about_to_send', 'in_flight', 'draft']) { const q = await get(`/emails?status=${st}`); console.log(`狀態 ${st}：HTTP ${q.s}，${q.j?.count ?? '讀不到'} 封`, (q.j?.results || []).map((e) => `${e.id}:${e.status}`).join(' ')); }
 const s = await get('/subscribers?page_size=5');
 for (const x of s.j?.results || []) console.log('subscriber', x.type, (x.email_address || '').replace(/^(.).*(@.*)$/, '$1***$2'), x.creation_date);

@@ -1,19 +1,10 @@
-name: 電子報排程（每週二）
+name: 電子報存草稿（手動，不寄出）
+# 沒有定時觸發。只在大有看過預覽後手動執行，在 Buttondown 建一封草稿，由他自己寄出（大有 12/25）
 on:
-  schedule:
-    - cron: '30 1 * * *'   # 台灣 09:30：只有週二才會排程，12:00 寄出
   workflow_dispatch:
     inputs:
-      force:
-        description: '不是寄送日也強制排程'
-        type: boolean
-        default: false
-      send_now:
-        description: '馬上寄（3 分鐘後；只在訂閱者剛好 1 位時寄）'
-        type: boolean
-        default: false
       issue_date:
-        description: '重寄哪一天那期（YYYY-MM-DD，只配合馬上寄）'
+        description: '哪一天那期（YYYY-MM-DD，空白=今天）'
         type: string
         default: ''
 permissions:
@@ -29,16 +20,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/newsletter.mjs ${{ inputs.force && '--force' || '' }}
+      - run: node scripts/newsletter.mjs
         env:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
-          SEND_NOW: ${{ inputs.send_now }}
           ISSUE_DATE: ${{ inputs.issue_date }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: 存回排程紀錄
+      - name: 存回草稿紀錄
         if: always()
         run: |
           git config user.name "aioffwork-bot"
           git config user.email "actions@users.noreply.github.com"
           git add newsletter data || true
-          git diff --cached --quiet || (git commit -m "電子報排程紀錄" && git push)
+          git diff --cached --quiet || (git commit -m "電子報草稿紀錄" && git push)

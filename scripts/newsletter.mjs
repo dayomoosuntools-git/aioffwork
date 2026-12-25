@@ -1,4 +1,4 @@
-// 大有週報：每週二一封（大有 12/19 定：週二 12:00），彙整最近 7 天文章，排程在台灣時間 12:00 寄出（10:00 會先發預覽通知）
+// 大有週報：每週二一封，彙整最近 7 天文章，在 Buttondown 存成草稿；程式不寄出、不排程，由大有自己看過再寄（大有 12/25）
 // 用法：node scripts/newsletter.mjs [--dry-run] [--force]
 // 需要環境變數 BUTTONDOWN_API_KEY（由使用者存在 GitHub Secrets，程式不會印出）
 import fs from 'node:fs';
@@ -14,15 +14,15 @@ const force = args.has('--force');
 const FIRST_ISSUE = '2026-12-22'; // 週報第 1 期（12/17 那封是改週報前的試刊）
 // --date=YYYY-MM-DD 只在試跑時用，模擬某一天產生的內容
 const dateArg = [...args].find((a) => a.startsWith('--date='));
-// ISSUE_DATE：大有要求重寄某一期時用，只在馬上寄時有效
-const reissue = (process.env.SEND_NOW === 'true' || process.env.SEND_NOW === '1') && /^\d{4}-\d{2}-\d{2}$/.test(process.env.ISSUE_DATE || '') ? process.env.ISSUE_DATE : '';
+// ISSUE_DATE：指定要做哪一天那期的草稿
+const reissue = /^\d{4}-\d{2}-\d{2}$/.test(process.env.ISSUE_DATE || '') ? process.env.ISSUE_DATE : '';
 const now = dry && dateArg ? new Date(`${dateArg.slice(7)}T03:00:00Z`) : reissue ? new Date(`${reissue}T03:00:00Z`) : new Date();
 const twToday = new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 const dayDiff = Math.round((Date.parse(twToday) - Date.parse(FIRST_ISSUE)) / 86400e3);
 // 要暫停自動寄時，把 site.config 的 newsletterPaused 改 true
-if (cfg.newsletterPaused && !force) { console.log('電子報暫停中，不排程。'); process.exit(0); }
+if (cfg.newsletterPaused && !force) { console.log('電子報暫停中，不建草稿。'); process.exit(0); }
 if (!force && (dayDiff < 0 || dayDiff % cfg.newsletterEveryDays !== 0)) {
-  console.log(`${twToday} 不是寄送日，略過。`);
+  console.log(`${twToday} 不是出刊日，略過。`);
   process.exit(0);
 }
 
@@ -104,13 +104,9 @@ const body = [
   `</table></td></tr></table>`,
 ].join('\n');
 
-// 台灣 12:00 = UTC 04:00
-// SEND_NOW=1：大有要求重寄時用，3 分鐘後寄出（寄前會確認收件人只有 1 位）
-const sendNow = process.env.SEND_NOW === 'true' || process.env.SEND_NOW === '1';
-const publish = sendNow ? new Date(Date.now() + 3 * 60e3) : new Date(`${twToday}T04:00:00Z`);
-const record = { date: twToday, issue: issueNo, subject, posts: posts.map((p) => p.slug), publish_date: publish.toISOString(), status: dry ? 'dry-run' : 'pending' };
+const record = { date: twToday, issue: issueNo, subject, posts: posts.map((p) => p.slug), status: dry ? 'dry-run' : 'pending' };
 fs.mkdirSync(path.join(root, 'newsletter'), { recursive: true });
-fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.md`), `# ${subject}\n\n預計寄出：台灣時間 ${twToday} 12:00\n\n${body}\n`);
+fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.md`), `# ${subject}\n\n${twToday} 這期草稿，由大有自己寄出\n\n${body}\n`);
 
 if (dry) {
   console.log(`[試跑] 主旨：${subject}\n${body}`);
@@ -120,9 +116,8 @@ if (dry) {
 
 const key = process.env.BUTTONDOWN_API_KEY;
 if (!key) { console.error('缺少 BUTTONDOWN_API_KEY'); process.exit(1); }
-if (publish <= now) { console.error('預定寄出時間已過，停止，避免立刻寄出。'); process.exit(1); }
 
-// 寄出前確認每篇文章頁都已上線（12/17 08:05 重建才會上架）。沒上線就觸發重建、每分鐘再查，最多 20 次；還是不行就不排程
+// 存草稿前確認每篇文章頁都已上線。沒上線就觸發重建、每分鐘再查，最多 20 次；還是不行就不建草稿
 const missing = async () => {
   const bad = [];
   for (const p of posts) {
@@ -141,44 +136,31 @@ if (bad.length && process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY) {
 for (let i = 0; bad.length && i < 20; i++) { await new Promise((r) => setTimeout(r, 60e3)); bad = await missing(); }
 if (bad.length) {
   record.status = 'blocked';
-  record.reason = `文章頁沒上線，不寄：${bad.join(', ')}`;
+  record.reason = `文章頁沒上線，不建草稿：${bad.join(', ')}`;
   fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.json`), JSON.stringify(record, null, 2));
   console.error(record.reason);
   process.exit(1);
 }
 
-// 重寄前確認會收到信的訂閱者只有 1 位，不是就停（log 公開，只印類型數量與遮罩信箱）
-if (sendNow) {
-  const r = await fetch('https://api.buttondown.com/v1/subscribers?type=regular&type=premium&type=gifted&type=trialed&type=unpaid&type=past_due', { headers: { Authorization: `Token ${key}` } });
-  const j = r.ok ? await r.json() : null;
-  const list = j?.results || [];
-  console.log(`會收信的訂閱者：${j?.count ?? '無法讀取'} 位`, list.map((x) => `${x.type}:${String(x.email_address).replace(/^(.).*@/, '$1***@')}`).join(', '));
-  if (!j || j.count !== 1) { record.status = 'blocked'; record.reason = '重寄前訂閱者不是剛好 1 位，停止'; fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.json`), JSON.stringify(record, null, 2)); console.error(record.reason); process.exit(1); }
-}
+// 防重複：同主旨的信已經在草稿、排程或寄出紀錄裡就不再建
+const existing = await fetch('https://api.buttondown.com/v1/emails?ordering=-creation_date&page_size=50', { headers: { Authorization: `Token ${key}` } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+if (!existing) { console.error('讀不到 Buttondown 現有的信，先停止，避免重複建立'); process.exit(1); }
+const dup = (existing.results || []).find((e) => e.subject === subject);
+if (dup) { console.log(`Buttondown 已經有這封（${dup.id}，狀態 ${dup.status}），不重複建`); process.exit(0); }
 
-// 防重複：同一個寄出時間已經有排程中的信就不再排（手動觸發後，延遲的定時排程又跑時用）
-const existing = await fetch('https://api.buttondown.com/v1/emails?status=scheduled', { headers: { Authorization: `Token ${key}` } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-if (!existing) { console.error('無法確認是否已排程，為避免重複寄送先停止'); process.exit(1); }
-const dup = (existing.results || []).find((e) => e.subject === subject || (e.publish_date && Date.parse(e.publish_date) === publish.getTime()));
-if (dup) { console.log(`今天這期已排程（${dup.id}），不重複排`); process.exit(0); }
-
+// 只存草稿：status 固定 draft、不帶寄出時間，也不帶 Buttondown 允許寄出的標頭
 const res = await fetch('https://api.buttondown.com/v1/emails', {
   method: 'POST',
-  headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json', 'X-Buttondown-Live-Dangerously': 'true' },
+  headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json' },
   // Classic 模板：不加 Modern 的大標題、日期、轉寄提示與外框，也不覆蓋我們的段距（免費方案沒有無框模板）
-  body: JSON.stringify({ subject, body, status: 'scheduled', publish_date: publish.toISOString(), template: 'classic' }),
+  body: JSON.stringify({ subject, body, status: 'draft', template: 'classic' }),
 });
 const text = await res.text();
 if (!res.ok) { console.error(`Buttondown 回應 ${res.status}：${text.slice(0, 500)}`); process.exit(1); }
 const email = JSON.parse(text);
-record.status = 'scheduled';
+if (email.status !== 'draft') { console.error(`狀態不是草稿（${email.status}），請立刻到 Buttondown 檢查`); process.exit(1); }
+record.status = 'draft';
 record.id = email.id;
-record.url = email.absolute_url || `https://buttondown.com/${cfg.buttondownUser}/archive`;
 fs.writeFileSync(path.join(root, 'newsletter', `${twToday}.json`), JSON.stringify(record, null, 2));
 
-const issuesFile = path.join(root, 'data', 'issues.json');
-let issues = [];
-try { issues = JSON.parse(fs.readFileSync(issuesFile, 'utf8')); } catch {}
-issues = [{ date: twToday, subject, url: record.url }, ...issues.filter((x) => x.date !== twToday)];
-fs.writeFileSync(issuesFile, JSON.stringify(issues, null, 2));
-console.log(`已排程：${subject}，台灣時間 12:00 寄出`);
+console.log(`已存成草稿，沒有寄出也沒有排程：${subject}`);
