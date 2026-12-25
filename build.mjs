@@ -1,7 +1,7 @@
 // AI Off Work 網站建置：把 posts/*.md 轉成報紙式靜態網站，輸出到 dist/
 import fs from 'node:fs';
 import path from 'node:path';
-import { mdToHtml, parsePost } from './src/md.mjs';
+import { figure, mdToHtml, parsePost, phrases, tie } from './src/md.mjs';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'site.config.json'), 'utf8'));
@@ -34,7 +34,7 @@ function loadPosts() {
       if (!meta[k]) throw new Error(`${f} 缺少 ${k}`);
     }
     if (!/^https:\/\//.test(meta.source_url)) throw new Error(`${f} 的來源網址必須是 https`);
-    return { ...meta, slug, body, html: mdToHtml(body), url: `${B}/posts/${slug}.html`, path: `/posts/${slug}.html` };
+    return { ...meta, slug, body, html: mdToHtml(body, B), url: `${B}/posts/${slug}.html`, path: `/posts/${slug}.html` };
   }).filter((p) => p.draft !== 'true')
     .sort((a, b) => (b.date + (b.order || '0')).localeCompare(a.date + (a.order || '0')));
 }
@@ -51,7 +51,7 @@ try { issues = JSON.parse(fs.readFileSync(path.join(root, 'data', 'issues.json')
 const today = posts[0]?.date || new Date().toISOString().slice(0, 10);
 const todayCount = posts.filter((p) => p.date === today).length;
 
-function layout({ title, desc, body, canonical }) {
+function layout({ title, desc, body, canonical, image }) {
   return `<!doctype html>
 <html lang="zh-Hant-TW">
 <head>
@@ -61,7 +61,9 @@ function layout({ title, desc, body, canonical }) {
 <meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="website">${image ? `
+<meta property="og:image" content="${cfg.baseUrl}/${esc(image)}">
+<meta name="twitter:card" content="summary_large_image">` : ''}
 <link rel="canonical" href="${cfg.baseUrl}${canonical}">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${B}/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,16 +80,18 @@ ${body}
 
 function masthead(compact = false) {
   return `<header class="masthead${compact ? ' compact' : ''}">
-  <div class="topline"><span>${twDate(today)}</span><span>每週二更新 · 本期 ${todayCount} 則</span></div>
+  <div class="topline"><span>${twDate(today)}</span><span>每週二更新</span></div>
   <a class="brand" href="${B}/"><span class="name">${esc(cfg.name)}</span><span class="sub">${esc(cfg.tagline)}</span></a>
   <nav class="sections"><a href="${B}/#work">工作</a><a href="${B}/#life">生活</a><a href="${B}/archive.html">過往文章</a><a href="${B}/#subscribe" class="cta">免費訂閱</a></nav>
 </header>`;
 }
 
+const NL = `<span style="white-space:nowrap">${esc(cfg.newsletterName)}</span>`; // 電子報名稱不拆行
+
 function subscribeBox() {
   return `<section class="subscribe" id="subscribe">
   <h2>每週跟上好用的 AI 趨勢</h2>
-  <p>不用每天上網追。大有週報每週二整理最值得試的 AI 新工具與新功能，3 分鐘讀完。</p>
+  <p>不用每天上網追。${NL}每週二整理最值得試的 AI 新工具與新功能，3 分鐘讀完。</p>
   <form action="https://buttondown.com/api/emails/embed-subscribe/${cfg.buttondownUser}" method="post" class="form">
     <label for="bd-email" class="sr">你的 Email</label>
     <input type="email" name="email" id="bd-email" placeholder="輸入你的 Email" required>
@@ -109,14 +113,22 @@ function footer() {
 }
 
 function tags(p) {
-  return `<span class="kicker ${esc(p.category)}">${CAT[p.category] || ''}</span>${p.taiwan === 'yes' ? '<span class="tw">台灣可用</span>' : ''}`;
+  return `<span class="kicker ${esc(p.category)}">${CAT[p.category] || ''}</span>`; // 台灣可用是內部標準，不秀給讀者（大有 12/19）
+}
+
+// 會動的橫幅：無聲循環，點一下暫停；沒辦法播放時顯示封面圖
+function clip(p, credit = '') {
+  if (!p.video) return '';
+  const v = `<video class="clip" src="${B}/${esc(p.video)}" poster="${B}/${esc(p.image)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(p.image_alt || p.title)}"></video>`;
+  return credit ? `<figure class="shot">${v}<figcaption>${esc(credit)}，點畫面可以暫停</figcaption></figure>` : v;
 }
 
 function card(p, cls = '') {
-  return `<article class="card ${cls}">
+  return `<article class="card ${cls}">${p.image ? `
+  <a class="thumb" href="${p.url}">${clip(p) || `<img src="${B}/${esc(p.image)}" alt="" loading="lazy" width="1200" height="675">`}</a>` : ''}
   <div class="meta">${tags(p)}<time datetime="${p.date}">${shortDate(p.date)}</time></div>
-  <h3><a href="${p.url}">${esc(p.title)}</a></h3>
-  <p>${esc(p.summary)}</p>
+  <h3><a href="${p.url}">${phrases(tie(esc(p.title)))}</a></h3>
+  <p>${tie(esc(p.summary))}</p>
   ${p.tool ? `<p class="tool">工具：${esc(p.tool)}${p.minutes ? ` · ${esc(p.minutes)} 分鐘學會` : ''}</p>` : ''}
 </article>`;
 }
@@ -131,16 +143,17 @@ const life = rest.filter((p) => p.category === 'life').slice(0, 4);
 const home = `${masthead()}
 <main class="front">
   <section class="lead-row">
-    ${lead ? `<article class="lead">
+    ${lead ? `<article class="lead">${lead.image ? `
+      <a class="thumb" href="${lead.url}"><img src="${B}/${esc(lead.image)}" alt="${esc(lead.image_alt || '')}" width="1200"></a>` : ''}
       <div class="meta">${tags(lead)}<time datetime="${lead.date}">${shortDate(lead.date)}</time></div>
-      <h1><a href="${lead.url}">${esc(lead.title)}</a></h1>
+      <h1><a href="${lead.url}">${phrases(tie(esc(lead.title)))}</a></h1>
       <p class="dek">${esc(lead.summary)}</p>
       ${lead.scene ? `<p class="scene"><span class="tag">情境</span>${esc(lead.scene)}</p>` : ''}
       <a class="more" href="${lead.url}">看完整做法與指令</a>
     </article>` : '<p>第一則文章準備中。</p>'}
     <aside class="side">
       <h2 class="label">本期還有</h2>
-      ${second.map((p) => card(p, 'tight')).join('') || '<p class="muted">本期只有一則。</p>'}
+      ${second.map((p) => card(p, 'tight')).join('') || ''}
       ${issues.length ? `<h2 class="label">最新電子報</h2><ul class="issues">${issues.slice(0, 3).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.subject)}</a><span>${shortDate(x.date)}</span></li>`).join('')}</ul>` : ''}
     </aside>
   </section>
@@ -159,22 +172,23 @@ for (const p of posts) {
 <main class="article">
   <article>
     <div class="meta">${tags(p)}<time datetime="${p.date}">${twDate(p.date)}</time></div>
-    <h1>${esc(p.title)}</h1>
-    <p class="dek">${esc(p.summary)}</p>
+    <h1>${phrases(tie(esc(p.title)))}</h1>
+    <p class="dek">${tie(esc(p.summary))}</p>
+    ${p.video ? clip(p, p.image_credit) : p.image ? figure({ src: p.video_link ? p.mail_image || p.image : p.image, link: p.video_link, alt: p.image_alt, cap: p.image_credit, base: B, eager: true }) : ''}
     <dl class="facts">
       ${p.tool ? `<div><dt>工具</dt><dd>${esc(p.tool)}</dd></div>` : ''}
       ${p.minutes ? `<div><dt>學會時間</dt><dd>約 ${esc(p.minutes)} 分鐘</dd></div>` : ''}
       ${p.cost ? `<div><dt>費用</dt><dd>${esc(p.cost)}</dd></div>` : ''}
     </dl>
     ${p.scene ? `<p class="scene"><span class="tag">情境</span>${esc(p.scene)}</p>` : ''}
-    <div class="prose">${p.html}</div>
-    <p class="source">資料來源：<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_name)}</a>${/^https:\/\//.test(p.source2_url || '') ? `、<a href="${esc(p.source2_url)}" target="_blank" rel="noopener">${esc(p.source2_name || '')}</a>` : ''}（${esc(p.checked || p.date)} 查證）</p>
+    <div class="prose${p.image ? ' pics' : ''}">${p.html}</div>
+    <p class="source">資料來源：<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_name)}</a>${/^https:\/\//.test(p.source2_url || '') ? `、<a href="${esc(p.source2_url)}" target="_blank" rel="noopener">${esc(p.source2_name || '')}</a>` : ''}${/^https:\/\//.test(p.source3_url || '') ? `、<a href="${esc(p.source3_url)}" target="_blank" rel="noopener">${esc(p.source3_name || '')}</a>` : ''}</p>
   </article>
   ${subscribeBox()}
   <section class="band"><h2 class="label">繼續讀</h2><div class="grid">${related.map((x) => card(x)).join('')}</div></section>
 </main>
 ${footer()}`;
-  fs.writeFileSync(path.join(dist, 'posts', `${p.slug}.html`), layout({ title: `${p.title}｜${cfg.name}`, desc: p.summary, body, canonical: p.path }));
+  fs.writeFileSync(path.join(dist, 'posts', `${p.slug}.html`), layout({ title: `${p.title}｜${cfg.name}`, desc: p.summary, body, canonical: p.path, image: p.image }));
 }
 
 // 過往文章
@@ -191,7 +205,7 @@ fs.writeFileSync(path.join(dist, 'archive.html'), layout({ title: `過往文章�
 // 訂閱後的中文頁（Buttondown 設定 redirect 到這兩頁）
 const notice = (h, paras) => `${masthead(true)}
 <main class="archive notice"><h1>${h}</h1>
-${paras.map((t) => `<p${t === 'BRAND' ? ' class="brandline"' : ''}>${t === 'BRAND' ? BRANDLINE : esc(t)}</p>`).join('\n')}
+${paras.map((t) => `<p${t === 'BRAND' ? ' class="brandline"' : ''}>${t === 'BRAND' ? BRANDLINE : esc(t).replace(cfg.newsletterName, NL)}</p>`).join('\n')}
 <p><a class="more" href="${B}/">回首頁看本期文章</a></p>
 </main>
 ${footer()}`;
@@ -200,7 +214,7 @@ fs.writeFileSync(path.join(dist, 'subscribed.html'), layout({ title: `差一步�
   '確認信目前是英文的，主旨是「Confirm your subscription」，寄件人是「大有牧森工具應用」。找不到的話，看一下垃圾郵件或「促銷內容」分頁。',
 ]) }));
 fs.writeFileSync(path.join(dist, 'welcome.html'), layout({ title: `訂閱完成｜${cfg.name}`, desc: cfg.description, canonical: '/welcome.html', body: notice('訂閱完成，歡迎加入', [
-  '之後每週二中午，你會收到一封大有週報，整理這週最值得試的 AI 新工具與新功能，3 分鐘讀完。',
+  `之後每週二中午，你會收到一封「${cfg.newsletterName}」，整理這週最值得試的 AI 新工具與新功能，3 分鐘讀完。`,
   'BRAND',
 ]) }));
 
@@ -216,5 +230,6 @@ fs.writeFileSync(path.join(dist, 'posts.json'), JSON.stringify(posts.map(({ html
 
 for (const f of ['styles.css', 'app.js', 'nl-preview-b590c700.html']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
 fs.cpSync(path.join(root, 'src', 'nl'), path.join(dist, 'nl'), { recursive: true }); // 電子報用的圖片
+fs.cpSync(path.join(root, 'src', 'img'), path.join(dist, 'img'), { recursive: true }); // 文章與電子報的橫幅圖
 fs.writeFileSync(path.join(dist, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
 console.log(`建置完成：顯示 ${posts.length} 則（共 ${allPosts.length} 則，台北今天 ${twNow}），本期日期 ${today}`);
