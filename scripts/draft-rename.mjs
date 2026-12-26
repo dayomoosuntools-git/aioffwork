@@ -29,5 +29,10 @@ console.log(`只有名稱不同：${b.body === swap(a.body)}`);
 const md = path.join(root, 'newsletter', `${date}.md`);
 const local = swap(fs.readFileSync(md, 'utf8'));
 fs.writeFileSync(md, local);
-console.log(`跟底稿一致：${local.includes(b.body.trim())}`);
+// Buttondown 會自己加編輯器註記、改空白，先去掉再比；不同就印出第一處
+const norm = (t) => t.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, '');
+const x = norm(b.body), y = norm(local.slice(local.indexOf('<')));
+let i = 0;
+while (i < x.length && x[i] === y[i]) i++;
+console.log(`跟底稿一致：${x === y}${x === y ? '' : `｜第 ${i} 字起：信「${x.slice(i, i + 80)}」底稿「${y.slice(i, i + 80)}」｜長度 ${x.length}/${y.length}`}｜開頭 ${b.body.slice(0, 60).replace(/\s+/g, ' ')}`);
 if (b.status !== 'draft' || count(all, old)) stop('結果不對，請到 Buttondown 檢查');
