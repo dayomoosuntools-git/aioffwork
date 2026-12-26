@@ -211,7 +211,7 @@ ${paras.map((t) => `<p${t === 'BRAND' ? ' class="brandline"' : ''}>${t === 'BRAN
 ${footer()}`;
 fs.writeFileSync(path.join(dist, 'subscribed.html'), layout({ title: `差一步就完成｜${cfg.name}`, desc: cfg.description, canonical: '/subscribed.html', body: notice('差一步就完成訂閱', [
   '我們剛寄了一封確認信到你的信箱，打開後按信裡的按鈕，訂閱就完成了。',
-  '確認信目前是英文的，主旨是「Confirm your subscription」，寄件人是「大有牧森工具應用」。找不到的話，看一下垃圾郵件或「促銷內容」分頁。',
+  `確認信目前是英文的，主旨是「Confirm your subscription」，寄件人是「${cfg.newsletterName}」。找不到的話，看一下垃圾郵件或「促銷內容」分頁。`,
 ]) }));
 fs.writeFileSync(path.join(dist, 'welcome.html'), layout({ title: `訂閱完成｜${cfg.name}`, desc: cfg.description, canonical: '/welcome.html', body: notice('訂閱完成，歡迎加入', [
   `之後每週二中午，你會收到一封「${cfg.newsletterName}」，整理這週最值得試的 AI 新工具與新功能，3 分鐘讀完。`,
