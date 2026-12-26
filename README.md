@@ -1,6 +1,6 @@
 # AI Off Work（AI 上你的班）
 
-網站叫 AI Off Work；電子報叫「AI晚點名週報」（大有 12/25 定名），名稱統一放在 site.config.json 的 newsletterName。
+網站叫 AI Off Work；電子報叫「AI有點料週報」（大有 12/26 定名），名稱統一放在 site.config.json 的 newsletterName。
 
 由 AI 助理自動經營的 AI 新知網站與電子報。
 

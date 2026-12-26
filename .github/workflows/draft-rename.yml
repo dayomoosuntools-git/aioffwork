@@ -1,0 +1,28 @@
+name: 電子報改名（只換草稿裡的名稱，不寄出）
+on:
+  workflow_dispatch:
+    inputs:
+      issue_date: { description: '哪一期（YYYY-MM-DD）', type: string, required: true }
+      old_name: { description: '舊名稱', type: string, required: true }
+permissions:
+  contents: write
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/draft-rename.mjs
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          ISSUE_DATE: ${{ inputs.issue_date }}
+          OLD_NAME: ${{ inputs.old_name }}
+      - run: |
+          git config user.name "aioffwork-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add newsletter
+          git diff --cached --quiet || (git commit -m "電子報草稿改名紀錄" && git pull --rebase && git push)

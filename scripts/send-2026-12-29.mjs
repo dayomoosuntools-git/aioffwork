@@ -31,7 +31,7 @@ const draft = async () => {
   const e = await api('GET');
   console.log(`Buttondown：${e.status}｜${e.publish_date || '沒有寄出時間'}｜${e.subject}`);
   if (e.status !== 'draft') stop(`不是草稿（${e.status}），可能已排好或已寄出，不再動它`, 0);
-  const bad = [...rec.posts.filter((s) => !e.body.includes(`/posts/${s}.html`)), ...(e.body.includes(cfg.newsletterName) ? [] : ['沒有電子報名稱']), ...(/大有週報|本期主題/.test(e.body) ? ['還有舊名稱'] : [])];
+  const bad = [...rec.posts.filter((s) => !e.body.includes(`/posts/${s}.html`)), ...(e.body.includes(cfg.newsletterName) ? [] : ['沒有電子報名稱']), ...(/大有週報|晚點名|本期主題/.test(e.body) ? ['還有舊名稱'] : [])];
   if (bad.length) stop(`草稿內容不對，不寄：${bad.join('、')}`);
   return e;
 };
