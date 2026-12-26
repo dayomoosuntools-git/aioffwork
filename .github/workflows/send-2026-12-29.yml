@@ -1,0 +1,37 @@
+name: 寄出第 2 期（只限 2026-12-29 這一次）
+# 大有 2026-12-26 同意只有這次代寄。GitHub 定時常晚 5 到 8 小時，所以從前一天起每小時排一班，重複的班次會自己停
+on:
+  schedule:
+    - cron: '17 8-23 28 12 *'
+    - cron: '17 0-6 29 12 *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, test, run]
+        default: check
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: send-2026-12-29
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/send-2026-12-29.mjs
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ inputs.mode || 'run' }}
+      - name: 存回紀錄
+        run: |
+          git config user.name "aioffwork-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add newsletter data
+          git diff --cached --quiet || (git commit -m "第 2 期寄出紀錄" && git pull --rebase && git push)
