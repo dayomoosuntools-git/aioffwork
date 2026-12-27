@@ -1,6 +1,7 @@
 :root{
-  --paper:#FBFAF6; --ink:#14213D; --ink-2:#3D4A63; --rule:#D9D4C7; --accent:#E8590C; --soft:#F2EEE4;
-  --serif:"Noto Serif TC","Songti TC",serif; --sans:"Noto Sans TC","PingFang TC",system-ui,sans-serif;
+  color-scheme:light only;
+  --paper:#fffcf0; --ink:#111111; --ink-2:#5c5c5c; --rule:#e2e2de; --accent:#0e7a7d; --soft:#f4f4f2; --yellow:#ffe14d;
+  --serif:var(--sans); --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -19,7 +20,7 @@ a:hover{color:var(--accent)}
 .masthead.compact .brand{padding:12px 0 6px}
 .masthead.compact .brand .name{font-size:clamp(32px,6vw,52px)}
 .masthead.compact .brand .sub{font-size:14px}
-.sections{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);padding:8px 0;font-size:15px;font-weight:500}
+.sections{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 22px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 0;font-size:15px;font-weight:500}
 .sections a{text-decoration:none}
 .sections .cta{color:var(--accent)}
 
@@ -89,7 +90,7 @@ a:hover{color:var(--accent)}
 .archive ul{list-style:none;padding:0}
 .archive li{padding:6px 0;border-bottom:1px dotted var(--rule)}
 
-.footer{max-width:1180px;margin:0 auto;padding:24px 20px 48px;border-top:3px double var(--ink);font-size:14px;color:var(--ink-2);text-align:center}
+.footer{max-width:1180px;margin:0 auto;padding:24px 20px 48px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2);text-align:center}
 .footer p{margin:0 0 8px}
 
 @media (max-width:860px){
@@ -165,3 +166,39 @@ p,li{text-wrap:pretty}
 
 .gap{border:2px dashed #d9480f;color:#d9480f;padding:28px 16px;text-align:center;margin:8px 0 24px;font-weight:700;line-height:1.7;text-wrap:balance}
 .shot video.clip{display:block;width:100%;height:auto;border-radius:10px;cursor:pointer}
+
+/* 12/27 起跟電子報同一個樣子：淡鵝黃底、淡灰卡片、黃色標籤、藍綠按鈕，一律淺色 */
+.kicker,.pill{display:inline-block;background:var(--yellow);color:#111;font-size:13px;font-weight:700;letter-spacing:0;line-height:24px;padding:0 8px}
+.kicker.life{color:#111}
+.subscribe,.scene,.facts,.prose blockquote{background:var(--soft);border:1px solid var(--rule);border-radius:12px}
+.form input[type=email]{background:#fff;border-color:#b9b9b4;border-radius:8px}
+.form button{border-radius:8px}
+.prompt{border:1px solid var(--rule);border-radius:12px;background:#fff}
+.prompt figcaption{background:var(--soft);color:var(--ink);border-radius:12px 12px 0 0;border-bottom:1px solid var(--rule)}
+.prompt .copy{border-radius:8px}
+.mailhead{max-width:720px;margin:0 auto;padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.who{display:flex;align-items:center;gap:12px;text-decoration:none}
+.who img{display:block;border-radius:8px}
+.who strong{display:block;font-size:20px;line-height:1.35;font-weight:800;white-space:nowrap}
+.who small{display:block;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.join{font-size:15px;font-weight:700;color:var(--accent);white-space:nowrap;padding:10px 0}
+.article h1{font-weight:800;font-size:clamp(26px,4.6vw,38px);line-height:1.4;margin:10px 0 12px}
+.article .facts{padding:12px 16px;gap:6px 28px}
+.prose a{color:var(--accent)}
+.prose h2{font-weight:800;font-size:24px}
+.issue{max-width:720px;margin:44px auto 0;border-top:1px solid var(--rule);padding-top:26px}
+.issue h2{font-size:24px;font-weight:800;margin:0 0 14px}
+.mcard{background:var(--soft);border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin:0 0 16px}
+.mcard>div{padding:14px 16px 18px}
+.mcard .pic img,.mcard .pic video{display:block;width:100%;height:auto;border-radius:0;border:0}
+.mcard h3{font-size:21px;line-height:1.45;font-weight:700;margin:8px 0}
+.mcard h3 a{text-decoration:none}
+.mcard p{margin:0 0 14px;font-size:16px;line-height:1.75}
+.mcard.letter p{margin:10px 0 0;font-size:17px}
+.go{display:inline-block;background:#0e7a7d;color:#fff;font-weight:700;text-decoration:none;padding:9px 18px;border-radius:8px}
+.go:hover{color:#fff}
+@media (max-width:600px){
+  .mailhead{padding:12px 16px 0}
+  .prompt figcaption{top:0}
+  .article h1{font-size:26px}
+}

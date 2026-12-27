@@ -57,6 +57,7 @@ function layout({ title, desc, body, canonical, image }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}">
@@ -68,7 +69,7 @@ function layout({ title, desc, body, canonical, image }) {
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${B}/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${B}/styles.css?v=${ASSET_V}">
 </head>
 <body>
@@ -101,6 +102,28 @@ function subscribeBox() {
   <p class="brandline">${BRANDLINE}</p>
   <p class="fine">隨時可一鍵退訂，信箱只用來寄電子報。</p>
 </section>`;
+}
+
+// 文章頁跟電子報同一個樣子：方形 logo＋電子報名稱、期數日期（大有 12/27：點開也要是淺色、跟電子報整合）
+const ISSUE2 = Date.parse('2026-12-29'); // 第 2 期，之後每週加一；更早的文章沒有對應的期數
+const issueOf = (d) => { const w = (Date.parse(d) - ISSUE2) / (7 * 86400e3); return Number.isInteger(w) && w >= 0 ? w + 2 : 0; };
+function mailhead(p) {
+  const no = issueOf(p.date), w = WEEK[new Date(`${p.date}T00:00:00Z`).getUTCDay()];
+  return `<header class="mailhead"><a class="who" href="${B}/"><img src="${B}/nl/logo-dayo.png" width="56" height="56" alt="大有牧森"><span><strong>${esc(cfg.newsletterName)}</strong><small>${no ? `第 ${no} 期・` : ''}${shortDate(p.date)}（${w}）</small></span></a><a class="join" href="#subscribe">免費訂閱</a></header>`;
+}
+const TAG = { video: 'AI 影音', new: '新功能' };
+const pill = (p) => `<span class="pill">${TAG[p.tag] || CAT[p.category] || ''}</span>`;
+// 文章底部放同一期的其他內容：有話聊全文＋其他文章，樣子跟信裡的卡片一樣
+function mailcard(p) {
+  return `<article class="mcard"><a class="pic" href="${p.url}">${clip(p) || (p.image ? `<img src="${B}/${esc(p.image)}" alt="${esc(p.image_alt || '')}" loading="lazy">` : '')}</a><div>${pill(p)}<h3><a href="${p.url}">${phrases(tie(esc(p.title)))}</a></h3><p>${tie(esc(p.summary))}</p><a class="go" href="${p.url}">查看更多</a></div></article>`;
+}
+function sameIssue(p) {
+  const no = issueOf(p.date);
+  if (!no) return '';
+  const others = posts.filter((x) => x.date === p.date && x !== p && x.newsletter !== 'no').sort((a, b) => (a.order || '0').localeCompare(b.order || '0'));
+  let letter = '';
+  try { letter = fs.readFileSync(path.join(root, 'letters', `${p.date}.md`), 'utf8').trim(); } catch {}
+  return `<section class="issue"><h2>這一期週報還有</h2>${others.map(mailcard).join('')}${letter ? `<div class="mcard letter"><div><span class="pill">有話聊</span>${letter.split(/\n\s*\n/).map((t) => `<p>${esc(t.trim())}</p>`).join('')}</div></div>` : ''}</section>`;
 }
 
 function footer() {
@@ -168,10 +191,10 @@ fs.writeFileSync(path.join(dist, 'index.html'), layout({ title: `${cfg.name}｜$
 for (const p of posts) {
   const idx = posts.indexOf(p);
   const related = posts.filter((x) => x !== p).slice(0, 3);
-  const body = `${masthead(true)}
+  const body = `${mailhead(p)}
 <main class="article">
   <article>
-    <div class="meta">${tags(p)}<time datetime="${p.date}">${twDate(p.date)}</time></div>
+    ${pill(p)}
     <h1>${phrases(tie(esc(p.title)))}</h1>
     <p class="dek">${tie(esc(p.summary))}</p>
     ${p.video ? clip(p, p.image_credit) : p.image ? figure({ src: p.video_link ? p.mail_image || p.image : p.image, link: p.video_link, alt: p.image_alt, cap: p.image_credit, base: B, eager: true }) : ''}
@@ -184,8 +207,8 @@ for (const p of posts) {
     <div class="prose${p.image ? ' pics' : ''}">${p.html}</div>
     <p class="source">資料來源：<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source_name)}</a>${/^https:\/\//.test(p.source2_url || '') ? `、<a href="${esc(p.source2_url)}" target="_blank" rel="noopener">${esc(p.source2_name || '')}</a>` : ''}${/^https:\/\//.test(p.source3_url || '') ? `、<a href="${esc(p.source3_url)}" target="_blank" rel="noopener">${esc(p.source3_name || '')}</a>` : ''}</p>
   </article>
+  ${sameIssue(p) || `<section class="issue"><h2>繼續讀</h2>${related.map(mailcard).join('')}</section>`}
   ${subscribeBox()}
-  <section class="band"><h2 class="label">繼續讀</h2><div class="grid">${related.map((x) => card(x)).join('')}</div></section>
 </main>
 ${footer()}`;
   fs.writeFileSync(path.join(dist, 'posts', `${p.slug}.html`), layout({ title: `${p.title}｜${cfg.name}`, desc: p.summary, body, canonical: p.path, image: p.image }));
