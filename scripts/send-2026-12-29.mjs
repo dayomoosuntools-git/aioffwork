@@ -1,12 +1,20 @@
-// 只寄第 2 期這一次：大有 2026-12-26 10:37 同意「只有這次由你寄」。其他期一律只存草稿，由他自己寄。
+// 只寄第 2 期這一次：大有 2026-12-27 看過最終內容和主旨後同意 12/29 中午 12:00 寄給當時全部已確認的訂閱者。其他期一律只存草稿，他說可以才寄。
+// 主旨、預覽文字、內容跟他看過的那一版有一點不同就不寄。
 // 作法：12/29（台灣）三篇文章頁都打得開，才把 Buttondown 那封草稿排在 12:00 寄出。打不開、草稿不對、或他已經自己寄了，就不動。
 // MODE=check 只看不改；MODE=test 排程後馬上改回草稿，確認設定寫得進去；其他＝正式
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'site.config.json'), 'utf8'));
 const mode = process.env.MODE || 'run';
 const DATE = '2026-12-29';
+// 他同意的那一版：body 是去掉註解和空白後的 sha256
+const OK = {
+  subject: '回信、比價交給 AI，四個助理哪個最適合你？',
+  description: '四個 AI 助理比一比。還有：主管用紅筆改滿的簡報，AI 改得完嗎？打一段字就能做動畫',
+  body: '85b8da1351da249f38e978ea55399c9103617c666dfb0d4fd81a14714d8c0f3b',
+};
 const T = (hm) => Date.parse(`${DATE}T${hm}:00+08:00`);
 const file = path.join(root, 'newsletter', `${DATE}.json`);
 const rec = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -31,8 +39,10 @@ const draft = async () => {
   const e = await api('GET');
   console.log(`Buttondown：${e.status}｜${e.publish_date || '沒有寄出時間'}｜${e.subject}`);
   if (e.status !== 'draft') stop(`不是草稿（${e.status}），可能已排好或已寄出，不再動它`, 0);
-  const bad = [...rec.posts.filter((s) => !e.body.includes(`/posts/${s}.html`)), ...(e.body.includes(cfg.newsletterName) ? [] : ['沒有電子報名稱']), ...(/大有週報|晚點名|本期主題/.test(e.body) ? ['還有舊名稱'] : [])];
-  if (bad.length) stop(`草稿內容不對，不寄：${bad.join('、')}`);
+  const body = crypto.createHash('sha256').update(e.body.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, '')).digest('hex');
+  const bad = [e.subject !== OK.subject && '主旨', e.description !== OK.description && '預覽文字', body !== OK.body && '內容'].filter(Boolean);
+  if (bad.length) stop(`跟他看過的那一版不同，不寄：${bad.join('、')}`);
+  console.log('主旨、預覽文字、內容都跟他看過的那一版相同');
   return e;
 };
 const missing = async () => {
