@@ -8,6 +8,7 @@
     "2026-12-29-claude-5-6",
     "2026-12-29-kling-seedance"
   ],
-  "status": "draft",
-  "id": "em_2qggmsvr2j8pwt5y928e9m19jn"
+  "status": "scheduled",
+  "id": "em_2qggmsvr2j8pwt5y928e9m19jn",
+  "publish_date": "2026-12-29T04:00:00Z"
 }
